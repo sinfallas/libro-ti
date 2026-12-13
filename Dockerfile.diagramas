@@ -14,7 +14,7 @@ RUN apt-get update \
     && chown -R pwuser:pwuser /opt/mermaid-renderer /workspace
 
 WORKDIR /workspace
-USER pwuser
+USER 1001:1001
 
 COPY --chown=pwuser:pwuser scripts/renderer/package.json scripts/renderer/package-lock.json /opt/mermaid-renderer/
 
@@ -26,8 +26,6 @@ RUN npm ci --prefix /opt/mermaid-renderer --omit=dev --ignore-scripts --no-fund 
 COPY --chown=pwuser:pwuser --chmod=0555 scripts/render-mermaid.mjs /opt/mermaid-renderer/render-mermaid.mjs
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD node --check /opt/mermaid-renderer/render-mermaid.mjs \
-      && node -e 'const {createRequire}=require("node:module"), fs=require("node:fs"); const r=createRequire("/opt/mermaid-renderer/package.json"); r("playwright-core"); r.resolve("mermaid/dist/mermaid.min.js"); const ok=fs.readdirSync("/ms-playwright").some((d)=>d.startsWith("chromium")); if(!ok) process.exit(1);' \
-      && rsvg-convert --version >/dev/null || exit 1
+  CMD ["sh", "-c", "node --check /opt/mermaid-renderer/render-mermaid.mjs && node -e 'const {createRequire}=require(\"node:module\"), fs=require(\"node:fs\"); const r=createRequire(\"/opt/mermaid-renderer/package.json\"); r(\"playwright-core\"); r.resolve(\"mermaid/dist/mermaid.min.js\"); const ok=fs.readdirSync(\"/ms-playwright\").some((d)=>d.startsWith(\"chromium\")); if(!ok) process.exit(1);' && rsvg-convert --version >/dev/null"]
 
 ENTRYPOINT ["node", "/opt/mermaid-renderer/render-mermaid.mjs"]

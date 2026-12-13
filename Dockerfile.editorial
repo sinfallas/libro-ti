@@ -11,10 +11,10 @@ RUN apk add --no-cache \
     && chown 10001:10001 /workspace
 
 WORKDIR /workspace
-USER appuser
+USER 10001:10001
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD pandoc --version >/dev/null && make --version >/dev/null && python3 --version >/dev/null || exit 1
+  CMD ["sh", "-c", "pandoc --version >/dev/null && make --version >/dev/null && python3 --version >/dev/null"]
 
 ENTRYPOINT []
 CMD ["make", "help"]
