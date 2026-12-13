@@ -46,7 +46,7 @@ Observa cómo contrasta el falso *SRE* cosmético frente a la adopción pragmát
 
 Mira el cambio completo en la calidad de vida del equipo cuando conectas observabilidad unificada con presupuestos de error objetivos:
 
-![Del falso SRE quemado por alertas basura a la fiabilidad gobernada por SLOs y OpenTelemetry](17-embudo-sli-slo-error-budget.png){ width=92% }
+![Del falso SRE quemado por alertas basura a la fiabilidad gobernada por SLOs y OpenTelemetry](../diagramas/17-embudo-sli-slo-error-budget.png){ width=92% }
 
 ### 17.3. Excentricidades y antipatrones: cambiar firmas de correo sin quitar trabajo manual y la guardia torturadora
 

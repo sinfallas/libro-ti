@@ -1,53 +1,57 @@
 # Aseguramiento de Calidad y Compilación en Contenedores (QA-11X)
 
-Este proyecto editorial (*Books as Code*) cumple la **Regla Cero del estándar QA-11X**: ni `make`, ni `pandoc`, ni los linters o suites de prueba requieren instalación en la máquina anfitriona; toda ejecución ocurre dentro de contenedores Docker efímeros, sin privilegios (`cap_drop: [ALL]`, `no-new-privileges:true`, usuario no-root mapeado a `UID:GID` local) y sin red (`network_mode: none`).
+Este proyecto editorial (*Books as Code*) cumple la **Regla Cero del estándar QA-11X**: ni `make`, ni `pandoc`, ni `node`, ni los linters o suites de prueba requieren instalación en la máquina anfitriona; toda ejecución ocurre dentro de contenedores Docker efímeros, sin privilegios (`cap_drop: [ALL]`, `no-new-privileges:true`, usuario no-root validado `^[1-9][0-9]*$`, `read_only: true` y `network_mode: none`) con volúmenes acotados al mínimo privilegio.
 
 ## 1. Servicios en `docker-compose.qa.yml`
 
-| Servicio | Imagen / Construcción | Propósito |
-| :--- | :--- | :--- |
-| `editorial` | `Dockerfile.editorial` (`pandoc/core:3.6.4@sha256:5b8a29...` + GNU `make` + `python3`, `USER 10001`) | Ejecución conjunta de `make` + `pandoc` + validación estructural ZIP/ODT en un contenedor `read_only: true` y `network_mode: none`. |
-| `pandoc` | `pandoc/core:3.6.4@sha256:5b8a29d9b70d5d8ca766e5d1dcfc41916b23ab79276a80527be70516110f4c1e` | Invocación directa y aislada del binario oficial `pandoc` sin construir imagen adicional. |
-| `qa-bash` | `sinfallas/base-bash-qa@sha256:2d1f579e20ef384e85da839304dbae2d28231fcdc893c21cbe79861b44d675a7` | Auditoría estática (`ShellCheck` + `shfmt -i 2 -ci`) y pruebas unitarias BATS con cobertura `kcov >= 95.0%` rootless. |
+| Servicio | Imagen / Construcción | Aislamiento y Volúmenes | Propósito |
+| :--- | :--- | :--- | :--- |
+| `editorial` | `Dockerfile.editorial` (`pandoc/core:3.6.4@sha256:5b8a29...` + `make=4.4.1-r2` + `python3=3.12.16-r0`, `USER 10001`) | `read_only: true`, `/tmp` `noexec`, entradas `:ro` (sin `.git/` ni `fuente-2022/`), solo `build/:rw` | Compilación `make odt` (`--fail-if-warnings`), validación ODF/XML/`Pictures/`, `clean` y `check-tools`. |
+| `editorial-plantilla` | `Dockerfile.editorial` | `read_only: true`, `/tmp` `noexec`, `Makefile`/`scripts` `:ro`, solo `plantillas/:rw` | Regeneración explícita de `plantillas/referencia.odt` vía `./scripts/editorial.sh plantilla`. |
+| `diagramas` | `Dockerfile.diagramas` (`playwright:v1.52.0-noble@sha256:a02150...` + `librsvg2-bin` + `npm ci --ignore-scripts` bajo `USER pwuser`) | `read_only: true`, `/tmp` `noexec`, script empaquetado en imagen, solo `diagramas/:rw` | Render offline de `.mmd` (Mermaid + Chromium) y `.svg` (`rsvg-convert` sin JS) a PNG 300 DPI (`pHYs`) con caché SHA-256. |
+| `pandoc` | `pandoc/core:3.6.4@sha256:5b8a29...` | `read_only: true`, `/tmp` `noexec`, entradas `:ro`, solo `build/:rw` | Invocación directa y aislada de `pandoc` con salidas `-o` confinadas a `build/`. |
+| `qa-lint` | `sinfallas/base-bash-qa:latest@sha256:9aa9af...` | `read_only: true`, `/tmp` `noexec`, `.:/app:ro` | `ShellCheck -x`, `shfmt -i 2 -ci -d`, `py_compile` y linter editorial `scripts/validate-editorial.py lint-manuscrito`. |
+| `qa-js-lint` | `playwright:v1.52.0-noble@sha256:a02150...` | `read_only: true`, `/tmp` `noexec`, `render-mermaid.mjs:ro` | Verificación de sintaxis `node --check` sobre `scripts/render-mermaid.mjs`. |
+| `qa-bash` | `sinfallas/base-bash-qa:latest@sha256:9aa9af...` | `read_only: true`, `/tmp` `nosuid,nodev` (sin `noexec` por `bats-mock`/`kcov`), `.:/app:ro` + `.agents/.cache/coverage:rw` | Pruebas unitarias BATS + `kcov >= 95.0%` (`scripts/qa-unit-runner.sh`) y `unittest` Python (`test/test_validate_editorial.py`). |
 
-## 2. Comandos Editoriales (`make` y `pandoc` en Docker)
+## 2. Orquestador Único (`./scripts/editorial.sh`)
 
-Desde el host (sin `make` ni `pandoc` instalados localmente):
+`scripts/editorial.sh` es la única fuente de verdad host-side (`Makefile` conserva únicamente targets *container-side* y delega `qa-*` 1:1 a `./scripts/editorial.sh`):
 
 ```bash
-# Construir imagen editorial local (una sola vez)
+# Construir imágenes locales deterministas (etiquetadas con hash de Dockerfile/lockfile)
+./scripts/editorial.sh build-images
 ./scripts/editorial.sh build-image
+./scripts/editorial.sh build-diagramas
 
-# Generar o verificar plantillas/referencia.odt con Pandoc real en Docker
+# Renderizar diagramas (.mmd y .svg -> PNG 300 DPI con pHYs y caché SHA-256)
+./scripts/editorial.sh diagramas
+./scripts/editorial.sh diagramas --force
+
+# Verificar o regenerar explícitamente plantillas/referencia.odt
 ./scripts/editorial.sh plantilla
 
-# Compilar manuscrito/*.md ordenados hacia build/Fundamentos_de_TI_2ed.odt
+# Renderizar diagramas y compilar manuscrito/*.md hacia build/Fundamentos_de_TI_2ed.odt
 ./scripts/editorial.sh odt
 
-# Verificar herramientas dentro del contenedor editorial
+# Verificar herramientas obligatorias y limpiar build/
 ./scripts/editorial.sh check-tools
-
-# Limpiar artefactos compilados en build/
 ./scripts/editorial.sh clean
 
-# Invocar pandoc directamente en su contenedor aislado (requiere argumentos)
+# Invocar pandoc directamente (salidas -o confinadas a build/)
 ./scripts/editorial.sh pandoc --version
 
-# Ejecutar la pirámide QA-11X completa en contenedores sin requerir GNU make en el host
+# Pirámide QA-11X completa
 ./scripts/editorial.sh qa-lint
 ./scripts/editorial.sh qa-unit
+./scripts/editorial.sh qa-integration
 ./scripts/editorial.sh qa-all
 ./scripts/editorial.sh qa-clean
 ```
 
-También puede invocarse `docker compose` directamente:
+## 3. Pirámide de Verificación Real (Local y CI en `.github/workflows/ci.yml`)
 
-```bash
-COMPOSE_PARALLEL_LIMIT=1 docker compose -f docker-compose.qa.yml run --rm -T -u "$(id -u):$(id -g)" editorial make odt
-```
-
-## 3. Pirámide de Verificación QA-11X
-
-- **L1 Análisis Estático (`qa-lint`):** `ShellCheck -x` (0 advertencias) + `shfmt -i 2 -ci -d` sobre `scripts/*.sh`, más auditoría estática STIG/OWASP (`audit_security_stig_owasp`).
-- **L3 Pruebas Unitarias y Cobertura (`qa-unit`):** Suite `test/editorial.bats` ejecutada con `bats` + `kcov` rootless exigiendo **`>= 95.0%`** de cobertura de líneas en `.agents/.cache/coverage/bash.xml`.
-- **Higiene Editorial y Validación ODF 1.2/1.3:** Antes de compilar, `make odt` bloquea bloques YAML o separadores `---` fuera de bloques de código en capítulos posteriores a `00-*` (evitando corrupción silenciosa de metadatos globales en Pandoc). Cada `.odt` generado (`plantillas/referencia.odt` y `build/Fundamentos_de_TI_2ed.odt`) se valida estructuralmente con CRC-32 completo (`ZipFile.testzip()`), `mimetype == application/vnd.oasis.opendocument.text` como primera entrada sin comprimir (`ZIP_STORED`), `styles.xml`, `META-INF/manifest.xml` y `content.xml`.
+- **L1 Análisis Estático (`qa-lint`):** `ShellCheck -x` + `shfmt -i 2 -ci -d` sobre `scripts/*.sh` y `test/*.sh`, `python3 -m py_compile`, `node --check` sobre `scripts/render-mermaid.mjs`, y validación editorial automatizada (`scripts/validate-editorial.py lint-manuscrito`) cubriendo todas las reglas de `.agents/skills/estilo-autor/SKILL.md` (YAML/`---` CommonMark, jerarquía `H1..H4`, 4 bloques, prohibición de HTML crudo `<br/>`, tablas `<= 5` cols, cero `TODO`/`TBD`/muletillas, rutas relativas de imágenes, PNG 300 DPI/`pHYs` sin metadatos y glosario).
+- **L2 Seguridad SCA / IaC / Secretos (CI `.github/workflows/ci.yml`):** Escaneo automatizado con **Trivy** (`config` + `fs`), **Hadolint** sobre ambos Dockerfiles y **Gitleaks** sobre el repositorio.
+- **L3 Pruebas Unitarias y Cobertura (`qa-unit`):** Suite BATS (`test/editorial.bats` + `test/qa_unit_runner.bats`) bajo `kcov` rootless exigiendo **`>= 95.0%`** con sanitización XML *fail-closed* contra `<!ENTITY` y escritura atómica en `.agents/.cache/coverage/bash.xml`, más suite unitaria Python (`test/test_validate_editorial.py`).
+- **L4 Integración Real E2E (`qa-integration` — `test/integration.sh`):** Orquestada desde host/CI mediante contenedores hermanos serializados (`COMPOSE_PARALLEL_LIMIT=1`) sobre directorios temporales aislados (sin DinD ni `docker.sock` dentro de `qa-bash`). Verifica `docker compose config`, renderizado real `.mmd`/`.svg` (`>= 1800 px`, `pHYs` 300 DPI, caché SHA-256), compilación real ODT de fixture y manuscrito completo (XML, estilos, `Pictures/`, cero warnings de Pandoc), y **aserciones negativas de seguridad** (bloqueo de `<script>`/`on*` en SVG, symlinks en `diagramas/`, `QA_UID=0`, `clean BUILD_DIR=fuente-2022`, `pandoc -o` fuera de `build/`, payload XXE `<!ENTITY` y falla dura ante imagen faltante).

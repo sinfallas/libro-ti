@@ -8,7 +8,7 @@
   <img src="diagramas/00-portada-2026.png" alt="Portada — Fundamentos de TI (2.ª Edición, 2026)" width="420"/>
 </p>
 
-![Licencia CC BY-SA 4.0](fuente-2022/licencia.png)
+![Licencia CC BY-SA 4.0](diagramas/licencia.png)
 
 ---
 
@@ -65,16 +65,16 @@ Lejos del tono enciclopédico y de los folletos comerciales de proveedores, cada
 
 ```text
 .
-├── manuscrito/          # 22 archivos Markdown modulares (00 a 21) de la 2.ª Edición
-├── diagramas/           # Código fuente Mermaid (.mmd) y exportaciones PNG a 300 DPI
-├── plantillas/          # Documento de estilos base OpenDocument (referencia.odt)
-├── specs/               # Índice maestro, mapa de migración 2022->2026 y entrevistas de autor
-├── fuente-2022/         # Archivo histórico íntegro de la 1.ª Edición (2022)
-├── scripts/             # Ejecutor Docker sin root (editorial.sh) y motor Mermaid->PNG
-├── test/                # Suite unitaria BATS con cobertura kcov >= 95 % (QA-11X)
-├── Dockerfile.editorial # Imagen determinista Pandoc 3.6.4 + GNU Make + Python 3
-├── Dockerfile.diagramas # Imagen determinista offline para renderizado de diagramas
-├── docker-compose.qa.yml# Servicios efímeros aislados (network_mode: none, read_only, cap_drop: ALL)
+├── manuscrito/          # 22 archivos Markdown modulares (00 a 21) de la 2.ª Edición (rutas relativas portables)
+├── diagramas/           # Código fuente Mermaid (.mmd), portada SVG (.svg), sello limpio y PNG a 300 DPI (pHYs)
+├── plantillas/          # Documento de estilos base OpenDocument protegido (referencia.odt)
+├── specs/               # Índice maestro, mapa de migración 2022->2026, entrevistas y propuestas/
+├── fuente-2022/         # Archivo histórico íntegro de la 1.ª Edición (2022, desacoplado del build 2026)
+├── scripts/             # Orquestador único (editorial.sh), renderizador Mermaid/rsvg, runner QA y validador Python
+├── test/                # Suite BATS (kcov >= 95 %), pruebas unitarias Python y E2E real (integration.sh)
+├── Dockerfile.editorial # Imagen determinista Pandoc 3.6.4 + GNU Make + Python 3 (versiones fijadas)
+├── Dockerfile.diagramas # Imagen determinista offline (Playwright + Mermaid lockfile + rsvg-convert sin JS)
+├── docker-compose.qa.yml# Servicios aislados de mínimo privilegio (network_mode: none, read_only, cap_drop: ALL)
 └── build/               # Salida compilada (build/Fundamentos_de_TI_2ed.odt)
 ```
 
@@ -85,14 +85,17 @@ Lejos del tono enciclopédico y de los folletos comerciales de proveedores, cada
 Todo el flujo editorial y de aseguramiento de calidad cumple el estándar **QA-11X (Regla Cero)**: no necesitas instalar `pandoc`, `make` ni librerías gráficas en tu sistema operativo anfitrión; únicamente se requiere **Docker** con Compose v2.
 
 ```bash
-# Renderiza los 16 diagramas (.mmd -> .png 300 DPI) y compila build/Fundamentos_de_TI_2ed.odt
+# Renderiza los 16 diagramas (.mmd) y portada (.svg) a PNG 300 DPI (caché SHA-256) y compila el ODT
 ./scripts/editorial.sh odt
 
-# Regenera únicamente los diagramas en contenedor aislado sin red
+# Regenera los diagramas/portada en contenedor aislado sin red (usa --force para ignorar caché SHA-256)
 ./scripts/editorial.sh diagramas
 
-# Ejecuta linters (ShellCheck + shfmt) y pruebas unitarias BATS + kcov (>= 95 %)
+# Ejecuta análisis estático (ShellCheck, shfmt, py_compile, node --check, linter editorial) y pruebas unitarias
 ./scripts/editorial.sh qa-all
+
+# Ejecuta pruebas reales E2E en contenedores serializados (render + compilación ODT + aserciones de seguridad)
+./scripts/editorial.sh qa-integration
 
 # Limpia artefactos compilados en build/
 ./scripts/editorial.sh clean

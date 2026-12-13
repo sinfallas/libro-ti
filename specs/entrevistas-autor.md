@@ -10,7 +10,7 @@
 ## Decisiones Editoriales Globales (Cerradas el 2026-11-25)
 
 1. **Flujo de trabajo Fase 3:** Avanzar estrictamente un archivo a la vez (micro-entrevista -> borrador en `manuscrito/` -> compilación ODT en contenedor Docker y revisión del autor antes de pasar al siguiente capítulo).
-2. **Portada e imágenes en preliminares:** Portadilla tipográfica limpia para la 2.ª Edición (2026) + insignia `licencia.png` en la página de Créditos (dejando la ilustración de portada gráfica definitiva para el cierre del manuscrito).
+2. **Portada e imágenes en preliminares:** Inicialmente portadilla tipográfica limpia durante la redacción; al cierre de la Fase 3 se incorporó la portada gráfica vectorial oficial `diagramas/00-portada-2026.svg` (`../diagramas/00-portada-2026.png`, 300 DPI) y el sello saneado `../diagramas/licencia.png` en Créditos (propuesta alternativa archivada en `specs/propuestas/`).
 3. **Integración de diagramas técnicos (`diagramas/*.mmd`):** Mantener el código fuente editable en `diagramas/*.mmd` y renderizarlo automáticamente en contenedor Docker a imágenes PNG de alta resolución incrustadas en el `.odt`.
 4. **Registro lingüístico y terminología:** Español técnico panhispánico neutro con tuteo directo (`tú` / `nosotros`), conservando los anglicismos universales de la industria en *cursiva* con su explicación clara en español en la primera mención.
 

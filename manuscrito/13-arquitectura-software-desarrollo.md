@@ -36,7 +36,7 @@ Observa el contraste entre un área de desarrollo librada al capricho individual
 
 Mira cómo cambia el mapa completo cuando pasas de la Torre de Babel artesanal a una arquitectura con fronteras nítidas y estándares compartidos:
 
-![De la Torre de Babel de lenguajes huérfanos hacia una arquitectura gobernada con fronteras limpias](13-fronteras-arquitecto-infra-sre.png){ width=92% }
+![De la Torre de Babel de lenguajes huérfanos hacia una arquitectura gobernada con fronteras limpias](../diagramas/13-fronteras-arquitecto-infra-sre.png){ width=92% }
 
 ### 13.3. Excentricidades y antipatrones: el zoológico de siete lenguajes, el asalto al SQL ajeno y el arquitecto de marfil
 
@@ -74,7 +74,7 @@ El área de desarrollo y arquitectura perdió el timón si detectas tres o más 
 
 ### 13.4. Marco de acción pragmático: pocos stacks, ADRs en Git, OpenAPI y pruebas obligatorias
 
-Gobernar el desarrollo con elegancia y velocidad en equipos reales se apoya en cuatro reglas de ingeniería limpias y auditables.
+Gobernar el desarrollo con elegancia y velocidad en equipos reales se apoya en tres pasos concretos y cuatro reglas de ingeniería limpias y auditables.
 
 #### Paso 1: Decreta tu lista corta oficial (y congela el resto)
 

@@ -36,7 +36,7 @@ Por eso, frente al teatro millonario, la defensa real en presupuestos ajustados 
 
 Mira cómo cambia por completo la supervivencia de la organización cuando pasas de comprar cajas milagrosas a construir capas defensivas que asumen que el atacante tarde o temprano logrará robar una credencial:
 
-![Seguridad de cartón frente a capas reales de Ciberseguridad Operativa](06-arquitectura-zero-trust-pragmatica.png){ width=92% }
+![Seguridad de cartón frente a capas reales de Ciberseguridad Operativa](../diagramas/06-arquitectura-zero-trust-pragmatica.png){ width=92% }
 
 ### 6.3. Excentricidades y antipatrones: "somos muy chicos", luces que nadie mira y el backup cifrado junto al servidor
 

@@ -1,17 +1,27 @@
 flowchart LR
-    subgraph OPERA["Dominios Operativos"]
+    subgraph GOB["Dirección, Gobierno y Control"]
         direction TB
-        O1["Ciberseguridad Operativa<br/>(CISO / SecOps: defensa activa)"] --> O2["Redes + Sistemas Híbridos<br/>(Conectividad, cómputo y nube)"]
-        O2 --> O3["Service Desk (ITIL 4)<br/>(Puerta única, catálogo y SLAs)"]
-        O3 --> O4["Arquitectura y Desarrollo<br/>(Software, APIs y plataformas)"]
+        CIO["CIO / Director de TI<br/>(Estrategia a 3 años + bolsa de técnicos)"]
+        D1["1. GRC, Auditoría TI y DPO<br/>(Control independiente sin operar)"]
+        D2["2. Aplicaciones (BRM/ERP) + FinOps<br/>(Procesos de negocio y costos claros)"]
+        D3["3. Gestión de Proyectos y Estrategia<br/>(Alcance, entregas y priorización)"]
+        CIO ~~~ D1
+        D1 ~~~ D2
+        D2 ~~~ D3
     end
 
-    subgraph GOB["Dirección y Control"]
+    subgraph OPERA["Operación, Defensa e Ingeniería"]
         direction TB
-        G1["CIO / Director de TI<br/>(Estrategia a 3 años + bolsa técnica)"] --> G2["Aplicaciones (BRM) + FinOps<br/>(ERP, procesos y costos claros)"]
-        G2 --> G3["Proyectos y Estrategia<br/>(Alcance, entregas y priorización)"]
-        G3 --> G4["GRC, Auditoría TI y DPO<br/>(Control independiente sin operar)"]
+        D4["4. Ciberseguridad Operativa<br/>(CISO / SecOps: defensa activa)"]
+        D5["5. Service Desk (ITIL 4)<br/>(Puerta única, catálogo y SLAs)"]
+        D6["6. Redes y Comunicaciones<br/>(LAN/WAN, Wi-Fi, SD-WAN y DNS)"]
+        D7["7. Sistemas e Infraestructura<br/>(Virtualización, nube híbrida y backups)"]
+        D8["8. Arquitectura y Desarrollo<br/>(Software, APIs y plataformas)"]
+        D4 ~~~ D5
+        D5 ~~~ D6
+        D6 ~~~ D7
+        D7 ~~~ D8
     end
 
     GOB ==>|"Prioridades, presupuesto<br/>y cobertura cruzada"| OPERA
-    OPERA -.->|"Métricas reales y evidencia<br/>auditada sin ser juez y parte"| GOB
+    GOB <-.->|"Métricas reales y evidencia<br/>auditada (sin ser juez y parte)"| OPERA

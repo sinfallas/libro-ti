@@ -3,9 +3,9 @@
 **Título:** *Fundamentos de TI: Un recorrido por las excentricidades de un entorno de TI*  
 **Autor:** Jesús A. Palencia S.  
 **Licencia:** Creative Commons Atribución-CompartirIgual 4.0 Internacional (CC BY-SA 4.0)  
-**Estado Editorial:** Aprobado por el autor (Fase 2 completada → Fase 3 habilitada capítulo a capítulo)  
-**Arquitectura Editorial:** *Books as Code* (`manuscrito/*.md` + `diagramas/*.mmd` → `build/Fundamentos_de_TI_2ed.odt`)  
-**Extensión Objetivo:** 120–160 páginas (estimación proyectada de este índice: **146–156 páginas** / ~154 págs. nominales, ~40.000–45.000 palabras + tablas + 16 diagramas Mermaid).
+**Estado Editorial:** Fase 3 completada — Manuscrito íntegro, diagramas a 300 DPI y auditoría integral cerrados  
+**Arquitectura Editorial:** *Books as Code* (`manuscrito/*.md` + `diagramas/*.{mmd,svg}` → `build/Fundamentos_de_TI_2ed.odt`)  
+**Extensión Real:** ~52.200+ palabras / **134 páginas reales en LibreOffice Writer** + tablas + portada vectorial + 16 diagramas Mermaid (300 DPI) + Glosario de 60 términos.
 
 ---
 
@@ -13,7 +13,7 @@
 
 | Archivo en `manuscrito/` | Bloque / Capítulo | Págs. est. | Diagrama previsto (`diagramas/`) |
 | :--- | :--- | :---: | :--- |
-| `00-preliminares.md` | Portadilla, Créditos CC BY-SA 4.0 (2026), TOC, Dedicatoria y Prefacio a la 2.ª Edición | 6 | — |
+| `00-preliminares.md` | Portada, Créditos CC BY-SA 4.0 (2026), TOC, Dedicatoria y Prefacio a la 2.ª Edición | 6 | `00-portada-2026.svg` + `licencia.png` |
 | **PARTE I** | **El Entorno de TI en 2026: Cultura, Negocio y Fricciones** | **28** | |
 | `01-choque-idiomas-negocio-ti.md` | Cap. 1. El choque de idiomas entre Negocio y TI | 7 | `01-bucle-desconfianza-negocio-ti.mmd` |
 | `02-deuda-tecnica-obsolescencia-modas.md` | Cap. 2. Deuda técnica, obsolescencia y el último artilugio de moda | 7 | `02-ciclo-deuda-tecnica.mmd` |
@@ -30,7 +30,7 @@
 | `12-gestion-proyectos-estrategia-servicios.md` | Cap. 12. Gestión de Proyectos y Estrategia: Hacer que las cosas terminen | 6 | — |
 | `13-arquitectura-software-desarrollo.md` | Cap. 13. Arquitectura de Software y Desarrollo: Gobernar la complejidad | 7 | `13-fronteras-arquitecto-infra-sre.mmd` |
 | **PARTE III** | **Metodologías Operativas Modernas (Sin Tono de Folleto)** | **32** | |
-| `14-devops-platform-engineering.md` | Cap. 14. DevOps maduro y Platform Engineering | 8 | `14-flujo-gitops-idp.mmd` |
+| `14-devops-platform-engineering.md` | Cap. 14. DevOps maduro y Platform Engineering | 8 | `14-flujo-entrega-gobernada.mmd` |
 | `15-devsecops-en-la-practica.md` | Cap. 15. DevSecOps en la práctica: Seguridad sin frenar despliegues | 8 | `15-pipeline-devsecops-inmutable.mmd` |
 | `16-mlops-llmops-ia-agentica.md` | Cap. 16. De MLOps a LLMOps e IA Agéntica: Gobernanza y realidad operativa | 8 | `16-arquitectura-rag-privado-llmops.mmd` |
 | `17-sre-observabilidad-moderna.md` | Cap. 17. SRE y Observabilidad Moderna: Fiabilidad basada en datos | 8 | `17-embudo-sli-slo-error-budget.mmd` |
@@ -40,7 +40,7 @@
 | `20-diagnostico-rapido-checklists-epilogo.md` | Cap. 20. Diagnóstico rápido de supervivencia (*Checklists*) y Epílogo 2026 | 6 | — |
 | **ANEXO** | **Referencia Terminológica** | **6** | |
 | `21-anexo-glosario-comentado.md` | Anexo. Glosario técnico comentado (sin humo) | 6 | — |
-| **TOTAL** | **22 archivos modulares (Preliminares + 20 Capítulos + Anexo)** | **154 págs.** | **16 diagramas `.mmd`** |
+| **TOTAL** | **22 archivos modulares (Preliminares + 20 Capítulos + Anexo)** | **134 págs. reales** | **Portada `.svg` + 16 diagramas `.mmd`** |
 
 ---
 
@@ -200,7 +200,7 @@
 
 ### Anexo (`21-anexo-glosario-comentado.md`)
 #### Glosario Técnico Comentado (Sin Humo)
-- Reubicación y actualización crítica de los 10 términos originales de 2022 (*TI/IT, ERP, CIO, Two-Pizza Teams, Auditoría Informática, RGPD/Protección de Datos, Docker, Kubernetes, BYOD, FAANG/Big Tech*) junto con ~40 conceptos clave de la edición 2026 (*ADR, BRM, CISO, DevSecOps, DORA, DPO, Error Budget, FinOps, GitOps, GRC, Hardening, IaC, IDP, Infraestructura Inmutable, ITIL 4, LLMOps, Observabilidad, OpenTelemetry, Platform Engineering, Post-Mortem sin culpa, RAG, Repatriación Cloud, RTO/RPO, SAST/DAST/SCA, SBOM, SecOps, Shadow AI, SLA/SLO/SLI, Toil, Zero Trust*, entre otros).
+- Reubicación y actualización crítica de los 10 términos originales de 2022 (*TI/IT, ERP, CIO, Two-Pizza Teams, Auditoría Informática, RGPD/Protección de Datos, Docker, Kubernetes, BYOD, FAANG/Big Tech*) junto con 50 conceptos clave de la edición 2026 (60 entradas totales: *ADR, BRM, CISO, DevSecOps, DORA, DPO, Error Budget, FinOps, GitOps, GRC, Hardening, IaC, IDP, Infraestructura Inmutable, ITIL 4, LLMOps, Observabilidad, OpenTelemetry, Platform Engineering, Post-Mortem sin culpa, RAG, Repatriación Cloud, RTO/RPO, SAST/DAST/SCA, SBOM, SecOps, Shadow AI, SLA/SLO/SLI, Toil, Zero Trust*, entre otros).
 - Cada entrada incluye dos niveles: **Qué significa técnicamente** + **Traducción de trinchera (por qué te importa y dónde suelen venderte humo)**.
 
 ---

@@ -40,7 +40,7 @@ En corporaciones enormes, cada uno de estos dominios se organiza internamente ap
 
 Aquí está la clave que casi ningún libro gerencial explica: **cuando tienes cuatro personas en nómina no tienes menos dominios que atender; tienes exactamente los mismos ocho dominios agrupados bajo menos sombreros**. Que no puedas pagar ocho jefes distintos jamás significa que puedas dejar la seguridad, los respaldos o la auditoría sin dueño. Significa que una misma persona portará dos o tres sombreros compatibles, respetando a rajatabla la frontera entre operar y controlar:
 
-![Los 8 dominios modernos de TI y su segregación frente al control independiente](05-organigrama-8-dominios-y-pyme.png){ width=92% }
+![Los 8 dominios modernos de TI y su segregación frente al control independiente](../diagramas/05-organigrama-8-dominios-y-pyme.png){ width=92% }
 
 Compara cómo se traduce esa anatomía entre una corporación con presupuesto holgado y una empresa mediana o PyME bien gobernada:
 
@@ -95,8 +95,8 @@ Usa esta guía práctica para asignar sombreros hoy y proyectar qué rol deberá
 
 | Escala de plantilla TI | Cómo agrupar los 8 dominios sin conflictos | Regla crítica de control e independencia |
 | :--- | :--- | :--- |
-| **PyME / Equipo compacto (3 personas)** | **Perfil A (Líder/CIO manos a la obra):** Aplicaciones (*BRM/ERP*), *FinOps* y Proyectos.<br/>**Perfil B:** Redes, Sistemas/Infraestructura y *SecOps* base.<br/>**Perfil C:** *Service Desk* (N1/N2) y Desarrollo/Automatización menor + suplencia cruzada B/C. | Ninguno se autoaudita: el rol de **GRC / Auditoría** se cubre con revisión cruzada mensual contra evidencias + auditoría externa semestral y asesoría legal *DPO*. |
-| **Empresa mediana (8 a 12 personas)** | **CIO** dedicado + **4 células focalizadas:**<br/>1) Infraestructura y Redes.<br/>2) *SecOps* dedicado.<br/>3) *Service Desk* (2–3 técnicos).<br/>4) Aplicaciones/*ERP* + Arquitectura/Desarrollo. | **Auditor TI / GRC** reporta funcionalmente a Dirección General o Comité de Riesgos, separado jerárquicamente de quien opera servidores. |
+| **PyME / Equipo compacto (3 personas)** | **Perfil A (Líder/CIO manos a la obra):** Aplicaciones (*BRM/ERP*), *FinOps* y Proyectos. **Perfil B:** Redes, Sistemas/Infraestructura y *SecOps* base. **Perfil C:** *Service Desk* (N1/N2), Desarrollo/Automatización menor y suplencia cruzada B/C. | Ninguno se autoaudita: el rol de **GRC / Auditoría** se cubre con revisión cruzada mensual contra evidencias + auditoría externa semestral y asesoría legal *DPO*. |
+| **Empresa mediana (8 a 12 personas)** | **CIO** dedicado + **4 células focalizadas:** (1) Infraestructura y Redes; (2) *SecOps* dedicado; (3) *Service Desk* (2–3 técnicos); y (4) Aplicaciones/*ERP* + Arquitectura/Desarrollo. | **Auditor TI / GRC** reporta funcionalmente a Dirección General o Comité de Riesgos, separado jerárquicamente de quien opera servidores. |
 | **Escala avanzada (30+ personas)** | Los **8 dominios completos** con líderes propios y células autónomas ***Two-Pizza Teams*** (6–8 personas) apoyadas por la **bolsa de técnicos** transversal. | Segregación total de funciones (*SoD*), catálogo interno formalizado y carrera técnica separada de la carrera gerencial. |
 
 #### Paso 2: Publica una matriz RACI de una página para toda la empresa

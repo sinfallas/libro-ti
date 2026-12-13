@@ -1,4 +1,8 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
-# Contexto mínimo para Dockerfile.editorial (sin COPY desde host)
+# Contexto mínimo explícito para Dockerfile.editorial y Dockerfile.diagramas
 *
 !Dockerfile.editorial
+!Dockerfile.diagramas
+!scripts/render-mermaid.mjs
+!scripts/renderer/package.json
+!scripts/renderer/package-lock.json

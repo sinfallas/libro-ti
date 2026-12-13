@@ -39,7 +39,7 @@ De ese choque de escalas nacen dos percepciones enfrentadas que ya apuntaba en 2
 
 Lo más peligroso de esta tabla es que **ambas partes tienen razón en lo que perciben**, porque están atrapadas en un sistema que se retroalimenta solo. Cuando no existe una frontera clara para recibir, clasificar y medir el trabajo, la organización entra en una espiral destructiva de la que nadie sale ileso:
 
-![El bucle de desconfianza entre Negocio y TI](01-bucle-desconfianza-negocio-ti.png){ width=92% }
+![El bucle de desconfianza entre Negocio y TI](../diagramas/01-bucle-desconfianza-negocio-ti.png){ width=92% }
 
 Repasa con calma ese circuito porque explica el ochenta por ciento del desgaste emocional en nuestro sector. Cada vez que alguien del equipo técnico acepta resolver *"un favorcito de cinco minutos"* pedido en el pasillo o por mensajería instantánea, cree estar siendo colaborativo. En realidad está firmando su propia sentencia: ese esfuerzo no queda registrado en ningún lado, el tiempo invertido se le roba en silencio al proyecto trimestral que sí mira la gerencia, el proyecto se atrasa y, a fin de año, la dirección concluye que el departamento es lento e ineficiente. Acto seguido recorta presupuesto o congela contrataciones, aumentando la presión y multiplicando los incendios del mes siguiente.
 

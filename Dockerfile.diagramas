@@ -1,21 +1,33 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
-# Copyright (C) 2026 Jesus A. Palencia S.
+# Copyright (C) 2026 Jesús A. Palencia S.
 FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
 
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
-    NPM_CONFIG_UPDATE_NOTIFIER=false
+    NPM_CONFIG_UPDATE_NOTIFIER=false \
+    NPM_CONFIG_CACHE=/tmp/npm-cache
 
-RUN mkdir -p /opt/mermaid-renderer /workspace \
-    && npm install --prefix /opt/mermaid-renderer --no-save --no-audit --no-fund \
-      playwright-core@1.52.0 \
-      mermaid@11.6.0 \
-    && npm cache clean --force \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+      librsvg2-bin=2.58.0+dfsg-1ubuntu0.1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /opt/mermaid-renderer /workspace \
     && chown -R pwuser:pwuser /opt/mermaid-renderer /workspace
 
 WORKDIR /workspace
 USER pwuser
 
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node --version >/dev/null || exit 1
+COPY --chown=pwuser:pwuser scripts/renderer/package.json scripts/renderer/package-lock.json /opt/mermaid-renderer/
 
-ENTRYPOINT ["node", "/workspace/scripts/render-mermaid.mjs"]
+RUN npm ci --prefix /opt/mermaid-renderer --omit=dev --ignore-scripts --no-fund \
+    && npm cache clean --force \
+    && rm -rf /tmp/npm-cache \
+    && chmod -R a+rX /opt/mermaid-renderer
+
+COPY --chown=pwuser:pwuser --chmod=0555 scripts/render-mermaid.mjs /opt/mermaid-renderer/render-mermaid.mjs
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD node --check /opt/mermaid-renderer/render-mermaid.mjs \
+      && node -e 'const {createRequire}=require("node:module"), fs=require("node:fs"); const r=createRequire("/opt/mermaid-renderer/package.json"); r("playwright-core"); r.resolve("mermaid/dist/mermaid.min.js"); const ok=fs.readdirSync("/ms-playwright").some((d)=>d.startsWith("chromium")); if(!ok) process.exit(1);' \
+      && rsvg-convert --version >/dev/null || exit 1
+
+ENTRYPOINT ["node", "/opt/mermaid-renderer/render-mermaid.mjs"]

@@ -42,7 +42,7 @@ Mira cómo contrastan ambos mundos cuando bajas de las diapositivas al cuarto de
 
 Esa brecha explica por qué un atajo sin gobierno termina devorando toda la capacidad operativa del departamento. Observa la diferencia estructural entre gestionar un préstamo técnico adulto y caer en la espiral de chapuza combinada con compras por moda:
 
-![Deuda calculada frente a la espiral de chapuza y moda comercial](02-ciclo-deuda-tecnica.png){ width=92% }
+![Deuda calculada frente a la espiral de chapuza y moda comercial](../diagramas/02-ciclo-deuda-tecnica.png){ width=92% }
 
 El interés compuesto de la mala deuda no llega en una factura contable a fin de mes: se cobra en horas muertas. Al principio es media hora semanal reiniciando a mano un servicio que pierde memoria; un año después son dos días enteros cada vez que hay que tocar una tabla porque todo está acoplado; al tercer año, el ochenta por ciento del sueldo de tu equipo se consume manteniendo con respiración artificial lo que nunca se arregló a tiempo.
 

@@ -33,7 +33,7 @@ Observa el contraste entre operar a ciegas y gobernar aplicaciones y dinero bajo
 
 Mira cómo este dominio transforma la relación entre tecnología y finanzas cuando reemplazas la caja negra por gobierno funcional y visibilidad económica:
 
-![De la opacidad del ERP deformado y el despilfarro SaaS al gobierno BRM y FinOps](08-puente-brm-erp-finops.png){ width=92% }
+![De la opacidad del ERP deformado y el despilfarro SaaS al gobierno BRM y FinOps](../diagramas/08-puente-brm-erp-finops.png){ width=92% }
 
 ### 8.3. Excentricidades y antipatrones: la factura sorpresa de fin de año, el Frankenstein a medida y el Excel paralelo
 
@@ -79,7 +79,7 @@ Tanto si operas sobre plataformas abiertas consolidadas —como **ERPNext** u **
 
 #### Paso 2: Etiqueta todo gasto y aplica el estándar abierto FOCUS
 
-Aterriza la metodología de la **FinOps Foundation** y su especificación abierta de costos **FOCUS** (*FinOps Open Cost and Usage Specification*) —complementada con **OpenCost** si operas contenedores o nubes híbridas— mediante cuatro reglas operativas que no cuestan un centavo:
+Aterriza la metodología de la **FinOps Foundation** y su especificación abierta de costos **FOCUS** (*FinOps Open Cost and Usage Specification*) —complementada con **OpenCost** si operas contenedores o nubes híbridas— mediante tres reglas operativas que no cuestan un centavo:
 
 - **Prohibido existir sin dueño ni etiqueta:** Ninguna máquina virtual, base de datos, cubo de almacenamiento ni suscripción *SaaS* puede crearse sin cuatro metadatos obligatorios: `owner` (persona responsable), `cost_center` (departamento del negocio que consume el servicio), `env` (producción, pruebas o temporal) y `ttl` (fecha de caducidad automática para todo entorno no productivo).
 - **Imputación transparente (*Showback / Chargeback*):** Aunque Finanzas pague una sola factura consolidada, publica cada mes el desglose exacto de cuánto consumió Comercial, cuánto Operaciones y cuánto Recursos Humanos. Cuando un gerente ve descontado en su propio presupuesto el capricho de pedir cincuenta licencias *premium*, su criterio de ahorro mejora milagrosamente de un día para el otro.

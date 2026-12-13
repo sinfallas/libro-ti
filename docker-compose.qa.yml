@@ -1,41 +1,60 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
 # Copyright (C) 2026 Jesús A. Palencia S.
 
+x-editorial-base: &editorial-base
+  build:
+    context: .
+    dockerfile: Dockerfile.editorial
+  image: "${EDITORIAL_IMAGE:-libro-ti/editorial:3.6.4}"
+  pull_policy: if_not_present
+  mem_limit: 1g
+  restart: "no"
+  cpus: "${QA_CPU_LIMIT:-2.0}"
+  pids_limit: 256
+  network_mode: none
+  read_only: true
+  tmpfs:
+    - /tmp:size=64M,noexec,nosuid,nodev
+  user: "${QA_UID:-1000}:${QA_GID:-1000}"
+  environment:
+    HOME: /tmp
+    TMPDIR: /tmp
+    PYTHONDONTWRITEBYTECODE: "1"
+    PYTHONPYCACHEPREFIX: /tmp/pycache
+    TZ: UTC
+  working_dir: /workspace
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+
 services:
   editorial:
-    build:
-      context: .
-      dockerfile: Dockerfile.editorial
-    image: libro-ti/editorial:3.6.4
+    <<: *editorial-base
     hostname: libro_editorial_env
-    pull_policy: if_not_present
-    mem_limit: 1g
-    restart: "no"
-    cpus: "${QA_CPU_LIMIT:-2.0}"
-    pids_limit: 256
-    network_mode: none
-    read_only: true
-    tmpfs:
-      - /tmp:size=64M,noexec,nosuid,nodev
-    user: "${QA_UID:-1000}:${QA_GID:-1000}"
-    environment:
-      HOME: /tmp
-      TMPDIR: /tmp
-      PYTHONDONTWRITEBYTECODE: "1"
-      TZ: UTC
     volumes:
-      - .:/workspace
-    working_dir: /workspace
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
+      - ./Makefile:/workspace/Makefile:ro
+      - "${EDITORIAL_MANUSCRITO_HOST:-./manuscrito}:/workspace/${EDITORIAL_MANUSCRITO_TARGET:-manuscrito}:ro"
+      - "${EDITORIAL_DIAGRAMAS_HOST:-./diagramas}:/workspace/diagramas:ro"
+      - "${EDITORIAL_PLANTILLAS_HOST:-./plantillas}:/workspace/plantillas:ro"
+      - ./scripts:/workspace/scripts:ro
+      - ./.agents/skills:/workspace/.agents/skills:ro
+      - ./specs:/workspace/specs:ro
+      - "${EDITORIAL_BUILD_HOST:-./build}:/workspace/build:rw"
+
+  editorial-plantilla:
+    <<: *editorial-base
+    hostname: libro_plantilla_env
+    volumes:
+      - ./Makefile:/workspace/Makefile:ro
+      - ./scripts:/workspace/scripts:ro
+      - "${EDITORIAL_PLANTILLAS_HOST:-./plantillas}:/workspace/plantillas:rw"
 
   diagramas:
     build:
       context: .
       dockerfile: Dockerfile.diagramas
-    image: libro-ti/diagramas:1.52.0
+    image: "${DIAGRAMAS_IMAGE:-libro-ti/diagramas:1.52.0}"
     hostname: libro_diagramas_env
     pull_policy: if_not_present
     mem_limit: 2g
@@ -52,7 +71,7 @@ services:
       TMPDIR: /tmp
       TZ: UTC
     volumes:
-      - .:/workspace
+      - "${DIAGRAMAS_HOST_DIR:-./diagramas}:/workspace/diagramas:rw"
     working_dir: /workspace
     cap_drop:
       - ALL
@@ -76,17 +95,75 @@ services:
       HOME: /tmp
       TMPDIR: /tmp
       PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONPYCACHEPREFIX: /tmp/pycache
       TZ: UTC
     volumes:
-      - .:/workspace
+      - "${EDITORIAL_MANUSCRITO_HOST:-./manuscrito}:/workspace/${EDITORIAL_MANUSCRITO_TARGET:-manuscrito}:ro"
+      - "${EDITORIAL_DIAGRAMAS_HOST:-./diagramas}:/workspace/diagramas:ro"
+      - "${EDITORIAL_PLANTILLAS_HOST:-./plantillas}:/workspace/plantillas:ro"
+      - "${EDITORIAL_BUILD_HOST:-./build}:/workspace/build:rw"
     working_dir: /workspace
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
 
+  qa-lint:
+    image: sinfallas/base-bash-qa:latest@sha256:9aa9aff39303b33268917378585f1706cfec079a02aaabc6bf29c8df2cd5059d
+    hostname: bash_lint_env
+    pull_policy: if_not_present
+    mem_limit: 1g
+    restart: "no"
+    cpus: "${QA_CPU_LIMIT:-2.0}"
+    pids_limit: 256
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:size=64M,noexec,nosuid,nodev
+    user: "${QA_UID:-1000}:${QA_GID:-1000}"
+    environment:
+      TZ: UTC
+      HOME: /tmp
+      TMPDIR: /tmp
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONPYCACHEPREFIX: /tmp/pycache
+      _USER: qa
+    volumes:
+      - .:/app:ro
+    working_dir: /app
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  qa-js-lint:
+    image: mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+    hostname: js_lint_env
+    pull_policy: if_not_present
+    mem_limit: 512m
+    restart: "no"
+    cpus: "${QA_CPU_LIMIT:-1.0}"
+    pids_limit: 128
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:size=64M,noexec,nosuid,nodev
+    user: "${QA_UID:-1000}:${QA_GID:-1000}"
+    environment:
+      TZ: UTC
+      HOME: /tmp
+      TMPDIR: /tmp
+    volumes:
+      - ./scripts/render-mermaid.mjs:/workspace/render-mermaid.mjs:ro
+    working_dir: /workspace
+    entrypoint: ["node"]
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
   qa-bash:
-    image: sinfallas/base-bash-qa@sha256:2d1f579e20ef384e85da839304dbae2d28231fcdc893c21cbe79861b44d675a7
+    image: sinfallas/base-bash-qa:latest@sha256:9aa9aff39303b33268917378585f1706cfec079a02aaabc6bf29c8df2cd5059d
     hostname: bash_qa_env
     pull_policy: if_not_present
     mem_limit: 1g
@@ -94,13 +171,20 @@ services:
     cpus: "${QA_CPU_LIMIT:-2.0}"
     pids_limit: 256
     network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:size=128M,exec,nosuid,nodev
     user: "${QA_UID:-1000}:${QA_GID:-1000}"
     environment:
       TZ: UTC
       HOME: /tmp
+      TMPDIR: /tmp
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONPYCACHEPREFIX: /tmp/pycache
       _USER: qa
     volumes:
-      - .:/app
+      - .:/app:ro
+      - ./.agents/.cache/coverage:/app/.agents/.cache/coverage:rw
     working_dir: /app
     cap_drop:
       - ALL

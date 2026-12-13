@@ -70,7 +70,7 @@ Tu forma de defender recursos necesita corrección urgente si te ves reflejado a
 
 ### 19.4. Marco de acción pragmático: costo de parada, autofinanciación FinOps y Caso de Negocio de 1 página
 
-Conseguir presupuesto sostenido en organizaciones escépticas se logra aplicando un método transparente, frío y documentado en cuatro movimientos.
+Conseguir presupuesto sostenido en organizaciones escépticas se logra aplicando un método transparente, frío y documentado en tres movimientos.
 
 #### Paso 1: Calcula junto a Finanzas el Costo Real por Hora de Inactividad
 

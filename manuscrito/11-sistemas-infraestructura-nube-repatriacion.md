@@ -32,7 +32,7 @@ Compara cómo opera una infraestructura cautiva y artesanal frente a una arquite
 
 Mira el salto estructural que da el departamento cuando abandona las mascotas manuales y el alquiler perpetuo sin cuentas para pasar a infraestructura estandarizada:
 
-![De los servidores mascota y licencias cautivas hacia infraestructura híbrida reproducible](11-matriz-decision-carga-hibrida.png){ width=92% }
+![De los servidores mascota y licencias cautivas hacia infraestructura híbrida reproducible](../diagramas/11-matriz-decision-carga-hibrida.png){ width=92% }
 
 ### 11.3. Excentricidades y antipatrones: el mito de que RAID es backup, los servidores mascota y el Ceph de juguete
 

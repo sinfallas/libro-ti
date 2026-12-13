@@ -2,7 +2,7 @@
 
 ## Glosario Técnico Comentado (Sin Humo)
 
-En la primera edición de 2022 abrí el libro con diez definiciones sueltas que servían de punto de partida. En esta edición reubicamos aquel vocabulario al lugar donde realmente resulta útil como herramienta de consulta rápida y lo multiplicamos hasta cubrir cincuenta términos esenciales de 2026.
+En la primera edición de 2022 abrí el libro con diez definiciones sueltas que servían de punto de partida. En esta edición reubicamos aquel vocabulario al lugar donde realmente resulta útil como herramienta de consulta rápida y lo multiplicamos hasta cubrir sesenta términos esenciales de 2026.
 
 Cada entrada respeta una regla doble: primero **qué significa con precisión técnica**, y enseguida **la traducción de trinchera** (por qué debería importarte un lunes real y dónde suelen venderte humo con esa palabra).
 
@@ -66,11 +66,15 @@ Cada entrada respeta una regla doble: primero **qué significa con precisión t�
 
 - **FinOps:** Práctica cultural y financiera que aporta responsabilidad económica, visibilidad por centro de costo y optimización continua al gasto variable en nube, licencias y servicios *SaaS*. *En la trinchera:* La lámpara que encuentra miles de dólares tirados en asientos de exempleados para autofinanciar lo que tu infraestructura sí necesita.
 
+- **GitOps:** Modelo operativo donde los repositorios Git actúan como la única fuente de verdad declarativa y auditada para desplegar y reconciliar infraestructura y aplicaciones, eliminando cambios manuales sobre entornos productivos. *En la trinchera:* Si el cambio no pasó por revisión en Git, no existe; es el candado que entierra para siempre los ajustes nocturnos por *SSH* y la deriva de configuración.
+
 - **GRC (*Governance, Risk, and Compliance*):** Dominio que articula el gobierno tecnológico, la gestión formal de riesgos operativos y el cumplimiento verificable de leyes, contratos y normas. *En la trinchera:* El contrapeso independiente que verifica con pruebas reales —y nunca con papeles pintados— que los controles sigan vivos.
 
 - **Hardening (*Endurecimiento*):** Proceso sistemático de reducir la superficie vulnerable de un servidor, contenedor o red desactivando servicios innecesarios, cerrando puertos y restringiendo privilegios al mínimo estricto. *En la trinchera:* Sacarle todas las puertas y ventanas sobrantes al edificio antes de gastar dinero en alarmas láser.
 
 - **IaC (*Infrastructure as Code*):** Gestión y aprovisionamiento de redes, máquinas virtuales y servicios mediante archivos declarativos legibles y versionados en repositorios de código (como *OpenTofu* o *Ansible*). *En la trinchera:* Poder reconstruir tu centro de cómputo entero ejecutando un comando en vez de llorar frente a un servidor quemado configurado a mano hace seis años.
+
+- **IDP (*Internal Developer Platform*):** Portal o plataforma interna de autoservicio diseñada para que los equipos de desarrollo aprovisionen entornos y desplieguen aplicaciones sin intervenir manualmente en la infraestructura subyacente. *En la trinchera:* Tiene sentido en corporaciones con decenas de células maduras; en la mayoría de empresas medianas y PyMEs suele convertirse en un elefante blanco caro que diluye fronteras y se resuelve mejor con tickets formales hacia Infraestructura ejecutados con *OpenTofu* y *Ansible*.
 
 - **Infraestructura Inmutable:** Paradigma operativo donde ningún servidor ni contenedor en producción se modifica ni actualiza en vivo; ante cualquier cambio se construye una imagen nueva limpia, se prueba y reemplaza a la anterior. *En la trinchera:* El funeral definitivo de los servidores mascota y de los arreglos nocturnos que nadie recuerda haber tocado.
 
@@ -99,6 +103,8 @@ Cada entrada respeta una regla doble: primero **qué significa con precisión t�
 - **RAG (*Retrieval-Augmented Generation*):** Arquitectura que busca primero fragmentos verificados en bases documentales propias —respetando permisos de acceso— y los inyecta como evidencia al modelo generativo para responder sin inventar ni reentrenar. *En la trinchera:* Lo que realmente necesitaba el noventa y cinco por ciento de las empresas que deliraban con entrenar un cerebro propio desde cero.
 
 - **Ransomware y Regla 3-2-1-1-0:** El *ransomware* es código malicioso que secuestra mediante cifrado los sistemas y exige rescate; la regla **3-2-1-1-0** exige 3 copias, en 2 tecnologías, 1 externa, **1 inmutable/desconectada** y **0 errores en pruebas de restauración**. *En la trinchera:* La única diferencia comprobada entre recuperar tu empresa en tres horas o salir con una mano adelante y otra atrás.
+
+- **Repatriación Cloud (*Cloud Repatriation*):** Decisión estratégica y financiera de migrar de vuelta cargas estables, predecibles o intensivas en datos desde la nube pública hacia servidores propios (*on-premise*) o centros de datos en *colocation*. *En la trinchera:* Reconocer con calculadora en mano que pagar alquiler variable veinticuatro horas por una carga plana que no cambia en tres años no es modernidad, sino hemorragia presupuestaria.
 
 - **RGPD y Leyes de Protección de Datos:** Marco regulatorio europeo (*Reglamento General de Protección de Datos*) e iberoamericano que regula el tratamiento legítimo, consentimiento, seguridad y derechos sobre datos personales. *En la trinchera:* Ley con dientes financieros reales; si recolectas datos personales "por las dudas" sin base legal ni fecha de borrado, estás comprando boletos para una multa histórica.
 

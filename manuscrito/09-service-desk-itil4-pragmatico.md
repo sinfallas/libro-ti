@@ -40,7 +40,7 @@ Observa el contraste entre ambos extremos y el punto exacto donde el *Service De
 
 Separar desde el primer segundo el carril de lo roto frente al carril de lo solicitado ordena mágicamente la fila y apaga la histeria diaria:
 
-![Separación limpia entre el carril de Incidentes y el carril de Solicitudes en Service Desk](09-flujo-incidente-vs-solicitud.png){ width=92% }
+![Separación limpia entre el carril de Incidentes y el carril de Solicitudes en Service Desk](../diagramas/09-flujo-incidente-vs-solicitud.png){ width=92% }
 
 ### 9.3. Excentricidades y antipatrones: el amiguismo de cafetería, el efecto sandía y el partido de ping-pong
 

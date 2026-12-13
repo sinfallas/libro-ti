@@ -34,7 +34,7 @@ Compara ambos mundos para dimensionar dónde están las victorias reales de inge
 
 Observa cómo cambia radicalmente la resistencia de una sede cuando pasas del cableado improvisado a una topología segmentada con medios físicos independientes:
 
-![De la red plana y la falsa redundancia hacia una arquitectura segmentada y resiliente](10-segmentacion-red-redundante.png){ width=92% }
+![De la red plana y la falsa redundancia hacia una arquitectura segmentada y resiliente](../diagramas/10-segmentacion-red-redundante.png){ width=92% }
 
 ### 10.3. Excentricidades y antipatrones: la excavadora traicionera, el rack espagueti y el mini-switch clandestino
 

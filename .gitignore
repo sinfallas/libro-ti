@@ -3,10 +3,15 @@ build/*.odt
 build/*.pdf
 build/*.epub
 build/*.tmp
+diagramas/*.tmp
+diagramas/.render-cache.json
 plantillas/*.tmp
 .~lock.*#
 *.bak
 *~
+
+# Acta de auditoría local
+AUDITORIA_DEBATE.md
 
 # Artefactos efímeros QA-11X y cobertura
 coverage_report/

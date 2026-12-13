@@ -35,7 +35,7 @@ Observa la diferencia práctica entre parchar servidores como en 2010 y operar a
 
 Mira cómo se ordenan las compuertas a lo largo del flujo sin frenar innecesariamente al equipo cuando eliminas el ruido y automatizas lo importante:
 
-![Del teatro tardío de falsos positivos a un pipeline DevSecOps inmutable y preciso](15-pipeline-devsecops-inmutable.png){ width=92% }
+![Del teatro tardío de falsos positivos a un pipeline DevSecOps inmutable y preciso](../diagramas/15-pipeline-devsecops-inmutable.png){ width=92% }
 
 ### 15.3. Excentricidades y antipatrones: la clave borrada que sigue ahí, la lluvia de falsos positivos y el `docker exec` mortal
 

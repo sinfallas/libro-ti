@@ -33,7 +33,7 @@ En la trinchera real de 2026, el noventa y cinco por ciento de los casos de uso 
 
 Observa cómo contrasta el descontrol habitual frente a una arquitectura *LLMOps* empresarial limpia y auditada:
 
-![De la fiebre de IA sin gobierno a una arquitectura LLMOps privada y controlada](16-arquitectura-rag-privado-llmops.png){ width=92% }
+![De la fiebre de IA sin gobierno a una arquitectura LLMOps privada y controlada](../diagramas/16-arquitectura-rag-privado-llmops.png){ width=92% }
 
 ### 16.3. Excentricidades y antipatrones: el delirio de entrenar desde cero, el Shadow AI y el agente con motosierra
 
@@ -67,7 +67,7 @@ Tu organización camina a ciegas en materia de inteligencia artificial si detect
 
 ### 16.4. Marco de acción pragmático: AI Gateway, PostgreSQL vectorial, modelos locales y OWASP LLM Top 10
 
-Gobernar inteligencia artificial con rigor de ingeniería —usando estándares abiertos y sin traicionar la doctrina de tecnología aburrida— se implementa en cuatro pasos concretos.
+Gobernar inteligencia artificial con rigor de ingeniería —usando estándares abiertos y sin traicionar la doctrina de tecnología aburrida— se implementa en tres pasos concretos.
 
 #### Paso 1: Mata el *Shadow AI* poniendo delante un AI Gateway y una interfaz propia
 

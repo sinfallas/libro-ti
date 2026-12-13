@@ -47,7 +47,7 @@ Observa cómo contrastan la caricatura del mercado, el exceso corporativo y el m
 
 Mira cómo fluye el trabajo sin roces ni pérdidas de gobierno cuando separas el aprovisionamiento controlado por Infraestructura de la entrega continua de aplicaciones:
 
-![Del caos en YAML y toques por SSH hacia ingeniería de entrega gobernada con IaC](14-flujo-gitops-idp.png){ width=92% }
+![Del caos en YAML y toques por SSH hacia ingeniería de entrega gobernada con IaC](../diagramas/14-flujo-entrega-gobernada.png){ width=92% }
 
 ### 14.3. Excentricidades y antipatrones: contratar a "un chico DevOps", la deriva por SSH y el pipeline eterno
 
@@ -85,7 +85,7 @@ Tu práctica de entrega está enferma si reconoces cualquiera de estos síntomas
 
 ### 14.4. Marco de acción pragmático: ticket hacia IaC, pipelines de diez minutos y métricas DORA sin vanidad
 
-Implantar una ingeniería de entrega sólida, gobernable y sin humo comercial en 2026 se apoya en cuatro reglas operativas directas.
+Implantar una ingeniería de entrega sólida, gobernable y sin humo comercial en 2026 se apoya en tres pasos operativos directos.
 
 #### Paso 1: Centraliza el aprovisionamiento por ticket, ejecútalo 100 % con IaC y cierra el SSH
 
@@ -95,7 +95,7 @@ Puertas adentro, Infraestructura atiende ese requerimiento modificando archivos 
 
 #### Paso 2: Construye pipelines limpios, reproducibles y menores de diez minutos
 
-Estandariza la compilación, empaquetado y entrega de tus aplicaciones sobre motores claros y auditables como **GitLab CI**, **Woodpecker CI** (ligero, nativo en contenedores y excelente junto a *Gitea / Forgejo*) o **GitHub Actions**. Para que el equipo confíe en su tubería y jamás intente puentearla, cumple tres mandamientos técnicos:
+Estandariza la compilación, empaquetado y entrega de tus aplicaciones sobre motores claros y auditables como **GitLab CI**, **Woodpecker CI** (ligero, nativo en contenedores y excelente junto a *Gitea / Forgejo*) o **GitHub Actions**. Para que el equipo confíe en su tubería y jamás intente puentearla, cumple cuatro mandamientos técnicos:
 
 1. **Todo corre dentro de contenedores efímeros fijados por versión:** Se acaba para siempre el *"en la máquina de compilación faltaba una librería"*.
 2. **Tiempo total menor a 10 minutos:** Usa caché inteligente de dependencias y paraleliza pruebas; si supera diez minutos, optimizar el *pipeline* pasa a ser deuda prioritaria.

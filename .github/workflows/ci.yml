@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# Copyright (C) 2026 Jesús A. Palencia S.
+name: QA-11X Books as Code CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa-lint:
+    name: L1 Lint (Shell, Python, Node y Manuscrito SKILL.md)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Ejecutar qa-lint en contenedores aislados
+        run: ./scripts/editorial.sh qa-lint
+
+  security-scan:
+    name: L2 Seguridad (Trivy IaC/FS, Hadolint y Gitleaks)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout completo para escaneo de secretos
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Auditar Dockerfile.editorial con Hadolint
+        uses: hadolint/hadolint-action@54c9adbab1582c2ef04b2016b760714a4bfde3cf # v3.1.0
+        with:
+          dockerfile: Dockerfile.editorial
+          failure-threshold: warning
+
+      - name: Auditar Dockerfile.diagramas con Hadolint
+        uses: hadolint/hadolint-action@54c9adbab1582c2ef04b2016b760714a4bfde3cf # v3.1.0
+        with:
+          dockerfile: Dockerfile.diagramas
+          failure-threshold: warning
+
+      - name: Escanear IaC (Dockerfiles y Compose) con Trivy config
+        uses: aquasecurity/trivy-action@18f2510ee396bbf400402947b394f2dd8c87dbb0 # v0.29.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+
+      - name: Escanear dependencias (lockfile npm) con Trivy fs
+        uses: aquasecurity/trivy-action@18f2510ee396bbf400402947b394f2dd8c87dbb0 # v0.29.0
+        with:
+          scan-type: fs
+          scan-ref: scripts/renderer
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+
+      - name: Escanear secretos con Gitleaks
+        uses: gitleaks/gitleaks-action@cb7149123a6f7f9e1a0352a9f4c4c39c36459220 # v2.3.7
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  qa-unit:
+    name: L3 Pruebas Unitarias (BATS + kcov >= 95% + Python unittest)
+    runs-on: ubuntu-24.04
+    needs:
+      - qa-lint
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Ejecutar qa-unit en contenedor aislado
+        run: ./scripts/editorial.sh qa-unit
+
+  qa-integration:
+    name: L4 Integración E2E Real (Diagramas 300 DPI + ODT + Seguridad)
+    runs-on: ubuntu-24.04
+    needs:
+      - qa-unit
+      - security-scan
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Ejecutar qa-integration E2E en Docker serializado
+        run: ./scripts/editorial.sh qa-integration

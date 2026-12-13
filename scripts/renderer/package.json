@@ -1,0 +1,14 @@
+{
+  "name": "libro-ti-mermaid-renderer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dependencias fijadas para el renderizador offline de diagramas Mermaid",
+  "license": "CC-BY-SA-4.0",
+  "dependencies": {
+    "mermaid": "11.17.2",
+    "playwright-core": "1.52.0"
+  },
+  "overrides": {
+    "katex": "0.19.1"
+  }
+}

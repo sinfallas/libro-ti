@@ -25,7 +25,7 @@ Dentro de este dominio conviven tres responsabilidades con misiones bien diferen
 
 Observa cómo operan en contrapeso limpio la defensa activa de *SecOps* y la verificación independiente de *GRC* sin pisarse la manguera:
 
-![Segregación saludable entre ejecución defensiva (SecOps) y control independiente (GRC y DPO)](07-segregacion-secops-vs-grc.png){ width=92% }
+![Segregación saludable entre ejecución defensiva (SecOps) y control independiente (GRC y DPO)](../diagramas/07-segregacion-secops-vs-grc.png){ width=92% }
 
 ### 7.2. La teoría vs. la trinchera: de los marcos corporativos al control pragmático con pocos recursos
 

@@ -38,7 +38,7 @@ En mis apuntes de 2022 ya asomaba la respuesta sensata a ese péndulo: **el para
 
 Esa maduración nos obliga a abandonar la persecución de eslóganes para diseñar según la física real de nuestras cargas y de nuestro equipo:
 
-![Del culto ciego a las modas hacia el realismo híbrido y gobernado en 2026](04-evolucion-entorno-2022-2026.png){ width=92% }
+![Del culto ciego a las modas hacia el realismo híbrido y gobernado en 2026](../diagramas/04-evolucion-entorno-2022-2026.png){ width=92% }
 
 ### 4.3. Excentricidades y antipatrones: microservicios para ochenta usuarios, Lift & Shift ciego e IA sobre pantanos
 

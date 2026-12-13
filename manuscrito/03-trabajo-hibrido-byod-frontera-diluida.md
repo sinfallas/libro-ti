@@ -36,7 +36,7 @@ Observa el abismo operativo que separa el folleto corporativo de lo que recibe a
 
 Cuando superpones esa realidad doméstica sobre una red corporativa diseñada con mentalidad de los años noventa, obtienes una autopista directa hacia el desastre. Compara la diferencia arquitectónica entre el modelo heredado de *VPN* plana y el diseño moderno centrado en identidad y cápsulas aisladas:
 
-![Modelo roto de VPN plana frente a frontera moderna por identidad y sesión aislada](03-frontera-identidad-dispositivo.png){ width=92% }
+![Modelo roto de VPN plana frente a frontera moderna por identidad y sesión aislada](../diagramas/03-frontera-identidad-dispositivo.png){ width=92% }
 
 ### 3.3. Excentricidades y antipatrones: la laptop familiar en la LAN, el espionaje torpe y la empresa secuestrada en WhatsApp
 
