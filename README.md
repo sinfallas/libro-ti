@@ -67,7 +67,7 @@ Lejos del tono enciclopédico y de los folletos comerciales de proveedores, cada
 .
 ├── manuscrito/          # 22 archivos Markdown modulares (00 a 21) de la 2.ª Edición (rutas relativas portables)
 ├── diagramas/           # Código fuente Mermaid (.mmd), portada SVG (.svg), sello limpio y PNG a 300 DPI (pHYs)
-├── plantillas/          # Estilos base ODT (referencia.odt) y maquetación Typst 6"×9" (libro-6x9.typ + editorial-typst.lua)
+├── plantillas/          # Estilos ODT (referencia.odt), maquetación Typst 6"×9" (libro-6x9.typ + editorial-typst.lua) y EPUB 3 (epub.css + editorial-epub.lua)
 ├── specs/               # Índice maestro, mapa de migración 2022->2026, entrevistas y propuestas/
 ├── fuente-2022/         # Archivo histórico íntegro de la 1.ª Edición (2022, desacoplado del build 2026)
 ├── scripts/             # Orquestador único (editorial.sh), renderizador Mermaid/rsvg, runner QA y validador Python
@@ -75,7 +75,7 @@ Lejos del tono enciclopédico y de los folletos comerciales de proveedores, cada
 ├── Dockerfile.editorial # Imagen determinista Pandoc 3.6.4 + Typst 0.12 + fuentes editoriales + Make + Python 3
 ├── Dockerfile.diagramas # Imagen determinista offline (Playwright + Mermaid lockfile + rsvg-convert sin JS)
 ├── docker-compose.qa.yml# Servicios aislados de mínimo privilegio (network_mode: none, read_only, cap_drop: ALL)
-└── build/               # Salidas compiladas (.odt, .pdf Digital 6"×9" y _imprenta.pdf KDP/Lulu)
+└── build/               # Salidas compiladas (.odt, .pdf Digital 6"×9", _imprenta.pdf, _muestra.pdf y .epub)
 ```
 
 ---
@@ -85,13 +85,15 @@ Lejos del tono enciclopédico y de los folletos comerciales de proveedores, cada
 Todo el flujo editorial y de aseguramiento de calidad cumple el estándar **QA-11X (Regla Cero)**: no necesitas instalar `pandoc`, `make` ni librerías gráficas en tu sistema operativo anfitrión; únicamente se requiere **Docker** con Compose v2.
 
 ```bash
-# Compila todas las salidas editoriales (ODT + PDF Digital 6"×9" + PDF Imprenta KDP/Lulu 6"×9")
+# Compila todas las salidas editoriales (ODT + PDF Digital + PDF Imprenta 6"×9" + EPUB 3)
 ./scripts/editorial.sh all
 
-# Compila únicamente los PDF editoriales maquetados en Typst (Digital + Imprenta, o por separado)
+# Compila únicamente los PDF editoriales (Digital + Imprenta, por separado o muestra gratuita) y EPUB 3
 ./scripts/editorial.sh pdf
 ./scripts/editorial.sh pdf-digital
 ./scripts/editorial.sh pdf-imprenta
+./scripts/editorial.sh pdf-muestra
+./scripts/editorial.sh epub
 
 # Renderiza los 16 diagramas (.mmd) y portada (.svg) a PNG 300 DPI (caché SHA-256) y compila el ODT
 ./scripts/editorial.sh odt

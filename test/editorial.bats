@@ -152,8 +152,8 @@ setup() {
   assert_equal "$(mock_get_call_num "${MOCK_DOCKER}")" "2"
 }
 
-@test "editorial.sh pdf, pdf-digital y pdf-imprenta compilan en contenedor aislado y bloquean overrides" {
-  for i in 1 2 3 4 5 6; do
+@test "editorial.sh pdf, pdf-digital, pdf-imprenta, pdf-muestra y epub compilan en contenedor aislado" {
+  for i in 1 2 3 4 5 6 7 8 9 10; do
     mock_set_status "${MOCK_DOCKER}" 0 "${i}"
   done
 
@@ -170,10 +170,18 @@ setup() {
   assert_success
   assert_equal "$(mock_get_call_args "${MOCK_DOCKER}" 6)" "compose --project-directory ${SANDBOX} -f ${SANDBOX}/docker-compose.qa.yml run --rm -T -u 1000:1000 editorial make pdf-imprenta"
 
+  run bash "${SCRIPT_PATH}" pdf-muestra
+  assert_success
+  assert_equal "$(mock_get_call_args "${MOCK_DOCKER}" 8)" "compose --project-directory ${SANDBOX} -f ${SANDBOX}/docker-compose.qa.yml run --rm -T -u 1000:1000 editorial make pdf-muestra"
+
+  run bash "${SCRIPT_PATH}" epub
+  assert_success
+  assert_equal "$(mock_get_call_args "${MOCK_DOCKER}" 10)" "compose --project-directory ${SANDBOX} -f ${SANDBOX}/docker-compose.qa.yml run --rm -T -u 1000:1000 editorial make epub"
+
   run bash "${SCRIPT_PATH}" pdf SHELL=/bin/sh
   assert_failure 2
   assert_output --partial "ERROR: Override de Make no permitido: 'SHELL'"
-  assert_equal "$(mock_get_call_num "${MOCK_DOCKER}")" "6"
+  assert_equal "$(mock_get_call_num "${MOCK_DOCKER}")" "10"
 }
 
 @test "editorial.sh diagramas soporta --force, rechaza args extra y aborta odt si diagramas falla" {
@@ -336,11 +344,13 @@ setup() {
   assert_output "INTEG_OK"
 }
 
-@test "plantillas editoriales (referencia.odt, libro-6x9.typ y editorial-typst.lua) son validas" {
+@test "plantillas editoriales (ODT, Typst 6x9 y EPUB 3) existen y son validas" {
   ref_doc="${REPO_ROOT}/plantillas/referencia.odt"
   [ -s "${ref_doc}" ]
   [ -s "${REPO_ROOT}/plantillas/libro-6x9.typ" ]
   [ -s "${REPO_ROOT}/plantillas/editorial-typst.lua" ]
+  [ -s "${REPO_ROOT}/plantillas/epub.css" ]
+  [ -s "${REPO_ROOT}/plantillas/editorial-epub.lua" ]
   run /usr/bin/python3 "${REPO_ROOT}/scripts/validate-editorial.py" validate-odt "${ref_doc}" --check-styles
   assert_success
 }

@@ -3,9 +3,10 @@
 // Plantilla editorial Typst 6" x 9" (15,24 x 22,86 cm) — Digital e Imprenta (KDP/Lulu)
 // "Fundamentos de TI: Un recorrido por las excentricidades de un entorno de TI" (2.ª Ed., 2026)
 
-// --- 1. Modo de edición parametrizable ("digital" | "print") ---
+// --- 1. Modo de edición parametrizable ("digital" | "print") y aviso opcional de muestra ---
 #let edition-mode = "$if(edition-mode)$$edition-mode$$else$digital$endif$"
 #let is-print     = (edition-mode == "print")
+#let is-sample    = "$if(sample-edition)$$sample-edition$$else$false$endif$" == "true"
 
 // --- 2. Paleta editorial armonizada con la portada oficial (00-portada-2026.svg) ---
 #let brand-deep     = rgb("#0b2e2c")
@@ -788,6 +789,19 @@
   }
 
   outline(title: none, depth: 3, indent: 1em)
+
+  if is-sample [
+    #v(1fr)
+    #block(
+      width: 100%,
+      inset: (top: 8pt),
+      stroke: (top: 0.45pt + border-subtle),
+    )[
+      #set text(font: font-sans, size: 7.4pt, style: "italic", fill: ink-muted, hyphenate: false)
+      #set par(justify: false, leading: 0.52em)
+      Muestra gratuita (formato 6" × 9"): incluye portada, preliminares, índice, Parte I y Capítulo 1 completos. La edición completa reúne 4 Partes, 20 Capítulos, 16 diagramas técnicos a 300 DPI y un Glosario comentado de 60 términos.
+    ]
+  ]
 }
 
 // =========================================================================

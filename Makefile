@@ -26,9 +26,15 @@ PLANTILLAS_DIR ?= plantillas
 REF_DOC ?= $(PLANTILLAS_DIR)/referencia.odt
 TYPST_TEMPLATE ?= $(PLANTILLAS_DIR)/libro-6x9.typ
 TYPST_FILTER ?= $(PLANTILLAS_DIR)/editorial-typst.lua
+EPUB_CSS ?= $(PLANTILLAS_DIR)/epub.css
+EPUB_FILTER ?= $(PLANTILLAS_DIR)/editorial-epub.lua
+EPUB_COVER ?= diagramas/00-portada-2026.png
 OUT_ODT ?= $(BUILD_DIR)/Fundamentos_de_TI_2ed.odt
 OUT_PDF_DIGITAL ?= $(BUILD_DIR)/Fundamentos_de_TI_2ed.pdf
 OUT_PDF_PRINT ?= $(BUILD_DIR)/Fundamentos_de_TI_2ed_imprenta.pdf
+OUT_PDF_SAMPLE ?= $(BUILD_DIR)/Fundamentos_de_TI_2ed_muestra.pdf
+OUT_EPUB ?= $(BUILD_DIR)/Fundamentos_de_TI_2ed.epub
+SAMPLE_CHAPTERS ?= $(MANUSCRITO_DIR)/00-preliminares.md $(MANUSCRITO_DIR)/01-choque-idiomas-negocio-ti.md
 RESOURCE_PATH ?= $(MANUSCRITO_DIR)
 
 PANDOC_FLAGS := \
@@ -52,10 +58,24 @@ PANDOC_TYPST_FLAGS := \
 	--template="$(TYPST_TEMPLATE)" \
 	--resource-path="$(RESOURCE_PATH)"
 
-.PHONY: all odt pdf pdf-digital pdf-imprenta plantilla plantilla-generate clean check-tools help \
+PANDOC_EPUB_FLAGS := \
+	--from=markdown+autolink_bare_uris+task_lists \
+	--to=epub3 \
+	--standalone \
+	--fail-if-warnings \
+	--metadata=lang:es \
+	--toc \
+	--toc-depth=3 \
+	--split-level=2 \
+	--epub-cover-image="$(EPUB_COVER)" \
+	--css="$(EPUB_CSS)" \
+	--lua-filter="$(EPUB_FILTER)" \
+	--resource-path="$(RESOURCE_PATH)"
+
+.PHONY: all odt pdf pdf-digital pdf-imprenta pdf-muestra epub plantilla plantilla-generate clean check-tools help \
 	qa-lint qa-unit qa-integration qa-all qa-clean
 
-all: odt pdf
+all: odt pdf epub
 
 help:
 	@echo "Comandos disponibles (Books as Code — Fundamentos de TI 2.ª Ed.):"
@@ -66,7 +86,9 @@ help:
 	@echo "  ./scripts/editorial.sh pdf              Compila PDF Digital y PDF Imprenta 6x9 (Typst)"
 	@echo "  ./scripts/editorial.sh pdf-digital      Compila PDF Digital 6x9 -> $(OUT_PDF_DIGITAL)"
 	@echo "  ./scripts/editorial.sh pdf-imprenta     Compila PDF Imprenta 6x9 KDP/Lulu -> $(OUT_PDF_PRINT)"
-	@echo "  ./scripts/editorial.sh all              Compila ODT + PDF Digital + PDF Imprenta"
+	@echo "  ./scripts/editorial.sh pdf-muestra      Compila PDF muestra gratuita (Preliminares + Cap. 1)"
+	@echo "  ./scripts/editorial.sh epub             Compila eBook EPUB 3 -> $(OUT_EPUB)"
+	@echo "  ./scripts/editorial.sh all              Compila ODT + PDF Digital + PDF Imprenta + EPUB 3"
 	@echo "  ./scripts/editorial.sh clean            Limpia artefactos compilados en $(BUILD_DIR)/"
 	@echo "  ./scripts/editorial.sh check-tools      Verifica herramientas obligatorias en el contenedor"
 	@echo "  ./scripts/editorial.sh qa-all           Ejecuta qa-lint + qa-unit (kcov >= 95% + unittest)"
@@ -162,10 +184,57 @@ pdf-imprenta:
 
 pdf: pdf-digital pdf-imprenta
 
+pdf-muestra:
+	@set -eu; LC_ALL=C; \
+	command -v "$(PYTHON)" >/dev/null 2>&1 || { echo "ERROR: '$(PYTHON)' es obligatorio." >&2; exit 127; }; \
+	command -v "$(PANDOC)" >/dev/null 2>&1 || { echo "ERROR: '$(PANDOC)' no esta disponible." >&2; exit 127; }; \
+	command -v "$(TYPST)" >/dev/null 2>&1 || { echo "ERROR: '$(TYPST)' no esta disponible." >&2; exit 127; }; \
+	[ -s "$(TYPST_TEMPLATE)" ] || { echo "ERROR: Falta la plantilla Typst '$(TYPST_TEMPLATE)'." >&2; exit 1; }; \
+	[ -s "$(TYPST_FILTER)" ] || { echo "ERROR: Falta el filtro Lua '$(TYPST_FILTER)'." >&2; exit 1; }; \
+	set -- $(SAMPLE_CHAPTERS); \
+	for f in "$$@"; do \
+		[ -s "$$f" ] || { echo "ERROR: Falta capitulo de muestra '$$f'." >&2; exit 2; }; \
+	done; \
+	"$(PYTHON)" "$(VALIDATOR)" check-yaml "$$@"; \
+	mkdir -p "$(BUILD_DIR)"; \
+	tmp_typ="$$(mktemp "$(BUILD_DIR)/.typ.tmp.XXXXXX")"; \
+	tmp_pdf="$$(mktemp "$(BUILD_DIR)/.pdf.tmp.XXXXXX")"; \
+	trap 'rm -f "$$tmp_typ" "$$tmp_pdf"' EXIT; \
+	echo "Maquetando PDF de muestra (digital): $$* -> $(OUT_PDF_SAMPLE)"; \
+	"$(PANDOC)" $(PANDOC_TYPST_FLAGS) --metadata=edition-mode:digital --metadata=sample-edition:true -o "$$tmp_typ" "$$@"; \
+	"$(TYPST)" compile --format pdf --root . "$$tmp_typ" "$$tmp_pdf"; \
+	"$(PYTHON)" "$(VALIDATOR)" validate-pdf "$$tmp_pdf" --min-pages 10; \
+	mv "$$tmp_pdf" "$(OUT_PDF_SAMPLE)"; \
+	rm -f "$$tmp_typ"; \
+	trap - EXIT; \
+	echo "PDF de muestra completado y validado: $(OUT_PDF_SAMPLE)"
+
+epub:
+	@set -eu; LC_ALL=C; \
+	command -v "$(PYTHON)" >/dev/null 2>&1 || { echo "ERROR: '$(PYTHON)' es obligatorio." >&2; exit 127; }; \
+	command -v "$(PANDOC)" >/dev/null 2>&1 || { echo "ERROR: '$(PANDOC)' no esta disponible." >&2; exit 127; }; \
+	[ -s "$(EPUB_CSS)" ] || { echo "ERROR: Falta la hoja de estilos '$(EPUB_CSS)'." >&2; exit 1; }; \
+	[ -s "$(EPUB_FILTER)" ] || { echo "ERROR: Falta el filtro Lua '$(EPUB_FILTER)'." >&2; exit 1; }; \
+	[ -s "$(EPUB_COVER)" ] || { echo "ERROR: Falta la portada EPUB '$(EPUB_COVER)'." >&2; exit 1; }; \
+	set -- "$(MANUSCRITO_DIR)"/*.md; \
+	if [ ! -e "$$1" ]; then \
+		echo "ERROR: No se encontraron capitulos (*.md) en '$(MANUSCRITO_DIR)/' para compilar." >&2; exit 2; \
+	fi; \
+	"$(PYTHON)" "$(VALIDATOR)" check-yaml "$$@"; \
+	mkdir -p "$(BUILD_DIR)"; \
+	tmp_epub="$$(mktemp "$(BUILD_DIR)/.epub.tmp.XXXXXX")"; \
+	trap 'rm -f "$$tmp_epub"' EXIT; \
+	echo "Compilando eBook EPUB 3: $$* -> $(OUT_EPUB)"; \
+	"$(PANDOC)" $(PANDOC_EPUB_FLAGS) -o "$$tmp_epub" "$$@"; \
+	"$(PYTHON)" "$(VALIDATOR)" validate-epub "$$tmp_epub" --require-media; \
+	mv "$$tmp_epub" "$(OUT_EPUB)"; \
+	trap - EXIT; \
+	echo "EPUB 3 completado y validado: $(OUT_EPUB)"
+
 clean:
 	@mkdir -p "$(BUILD_DIR)"
 	rm -f "$(BUILD_DIR)"/*.odt "$(BUILD_DIR)"/*.pdf "$(BUILD_DIR)"/*.epub "$(BUILD_DIR)"/*.tmp \
-		"$(BUILD_DIR)"/.odt.tmp.* "$(BUILD_DIR)"/.typ.tmp.* "$(BUILD_DIR)"/.pdf.tmp.*
+		"$(BUILD_DIR)"/.odt.tmp.* "$(BUILD_DIR)"/.typ.tmp.* "$(BUILD_DIR)"/.pdf.tmp.* "$(BUILD_DIR)"/.epub.tmp.*
 	@echo "Artefactos limpiados en $(BUILD_DIR)/."
 
 check-tools:

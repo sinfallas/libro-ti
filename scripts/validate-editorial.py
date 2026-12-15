@@ -157,11 +157,17 @@ def inspect_png(png_path: pathlib.Path) -> dict:
     return {"width": width, "height": height, "phys": phys, "meta_chunks": meta_chunks}
 
 
-def parse_xml_strict(raw_bytes: bytes, label: str) -> dict:
+def parse_xml_strict(raw_bytes: bytes, label: str, allow_html5_doctype: bool = False) -> dict:
     """Parsea XML con Expat rechazando fail-closed cualquier declaracion DOCTYPE/ENTITY (XXE)."""
     text = raw_bytes.decode("utf-8", errors="strict")
     upper = text.upper()
-    if "<!ENTITY" in upper or "<!DOCTYPE" in upper:
+    if "<!ENTITY" in upper:
+        raise ValueError(f"XML '{label}' rechazado por politica XXE/DTD (contiene DOCTYPE/ENTITY)")
+    if allow_html5_doctype:
+        # En XHTML5 (EPUB 3 nav.xhtml) solo se permite el bare '<!DOCTYPE html>' sin subconjunto DTD ni entidades
+        text = re.sub(r"<!DOCTYPE\s+html\s*>", "", text, count=1, flags=re.IGNORECASE)
+        upper = text.upper()
+    if "<!DOCTYPE" in upper:
         raise ValueError(f"XML '{label}' rechazado por politica XXE/DTD (contiene DOCTYPE/ENTITY)")
 
     result: dict = {"root_attrs": {}, "style_names": set(), "manifest_paths": set(), "char_chunks": []}
@@ -317,6 +323,62 @@ def validate_pdf_file(pdf_path: pathlib.Path, min_pages: int = 1) -> list[str]:
         errors.append(
             f"'{pdf_path}' reporta {detected_pages} paginas (minimo requerido: {min_pages})."
         )
+
+    return errors
+
+
+def validate_epub_file(epub_path: pathlib.Path, require_media: bool = False) -> list[str]:
+    """Valida estructura OCF/EPUB 3, mimetype ZIP_STORED, XML estricto (anti-XXE) y recursos."""
+    errors: list[str] = []
+    if not epub_path.is_file() or epub_path.stat().st_size == 0:
+        return [f"El archivo EPUB '{epub_path}' no existe o esta vacio."]
+    if not zipfile.is_zipfile(epub_path):
+        return [f"'{epub_path}' no es un archivo ZIP/EPUB valido."]
+
+    with zipfile.ZipFile(epub_path, "r") as zf:
+        bad_entry = zf.testzip()
+        if bad_entry is not None:
+            return [f"Error CRC-32 en entrada '{bad_entry}' de '{epub_path}'."]
+
+        infos = zf.infolist()
+        if not infos or infos[0].filename != "mimetype":
+            errors.append("'mimetype' debe ser la primera entrada del paquete EPUB.")
+        elif infos[0].compress_type != zipfile.ZIP_STORED:
+            errors.append("'mimetype' debe almacenarse sin compresion (ZIP_STORED).")
+
+        names = {i.filename for i in infos}
+        if "mimetype" in names:
+            mime = zf.read("mimetype").decode("ascii", "ignore").strip()
+            if mime != "application/epub+zip":
+                errors.append(f"Mimetype EPUB inesperado: '{mime}'.")
+
+        if "META-INF/container.xml" not in names:
+            errors.append(f"Falta 'META-INF/container.xml' en '{epub_path}'.")
+        opf_files = sorted(n for n in names if n.endswith(".opf"))
+        if not opf_files:
+            errors.append(f"Falta manifiesto de paquete '.opf' en '{epub_path}'.")
+        nav_files = sorted(n for n in names if n.endswith("nav.xhtml"))
+        if not nav_files:
+            errors.append(f"Falta documento de navegacion EPUB 3 'nav.xhtml' en '{epub_path}'.")
+
+        if errors:
+            return errors
+
+        try:
+            parse_xml_strict(zf.read("META-INF/container.xml"), "META-INF/container.xml")
+            parse_xml_strict(zf.read(opf_files[0]), opf_files[0])
+            parse_xml_strict(zf.read(nav_files[0]), nav_files[0], allow_html5_doctype=True)
+        except ValueError as exc:
+            return [str(exc)]
+
+        if require_media:
+            media_pngs = sorted(n for n in names if n.lower().endswith(".png"))
+            if not media_pngs:
+                errors.append(f"No se encontraron imagenes PNG embebidas en '{epub_path}'.")
+            for pic in media_pngs:
+                raw_pic = zf.read(pic)
+                if not raw_pic.startswith(PNG_SIGNATURE):
+                    errors.append(f"Imagen embebida '{pic}' no es un PNG valido.")
 
     return errors
 
@@ -521,6 +583,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_pdf.add_argument("pdf_path", type=pathlib.Path)
     p_pdf.add_argument("--min-pages", type=int, default=1)
 
+    p_epub = sub.add_parser("validate-epub", help="Valida estructura OCF/EPUB 3, XML estricto y recursos.")
+    p_epub.add_argument("epub_path", type=pathlib.Path)
+    p_epub.add_argument("--require-media", action="store_true")
+
     p_lint = sub.add_parser("lint-manuscrito", help="Audita manuscrito/*.md contra reglas de SKILL.md.")
     p_lint.add_argument("manuscrito_dir", nargs="?", type=pathlib.Path, default=pathlib.Path("manuscrito"))
     p_lint.add_argument("--repo-root", type=pathlib.Path, default=pathlib.Path("."))
@@ -564,6 +630,14 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "validate-pdf":
         errs = validate_pdf_file(args.pdf_path, min_pages=args.min_pages)
+        if errs:
+            for err in errs:
+                print(f"ERROR: {err}", file=sys.stderr)
+            return 1
+        return 0
+
+    if args.command == "validate-epub":
+        errs = validate_epub_file(args.epub_path, require_media=args.require_media)
         if errs:
             for err in errs:
                 print(f"ERROR: {err}", file=sys.stderr)

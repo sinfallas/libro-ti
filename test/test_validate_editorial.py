@@ -267,5 +267,66 @@ class TestValidatePdf(unittest.TestCase):
             self.assertTrue(any("minimo requerido: 5" in e for e in ve.validate_pdf_file(few_pages, min_pages=5)))
 
 
+class TestValidateEpub(unittest.TestCase):
+    def _make_epub(
+        self,
+        dest: pathlib.Path,
+        nav_xhtml: str | None = None,
+        with_media: bool = True,
+        compress_mimetype: bool = False,
+    ) -> None:
+        container_xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'
+            '<rootfiles><rootfile full-path="EPUB/content.opf" media-type="application/oebps-package+xml"/></rootfiles>'
+            "</container>"
+        )
+        content_opf = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata/></package>'
+        )
+        if nav_xhtml is None:
+            nav_xhtml = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                "<!DOCTYPE html>"
+                '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Nav</title></head><body/></html>'
+            )
+        with zipfile.ZipFile(dest, "w") as zf:
+            zf.writestr(
+                "mimetype",
+                "application/epub+zip",
+                compress_type=zipfile.ZIP_DEFLATED if compress_mimetype else zipfile.ZIP_STORED,
+            )
+            zf.writestr("META-INF/container.xml", container_xml, compress_type=zipfile.ZIP_DEFLATED)
+            zf.writestr("EPUB/content.opf", content_opf, compress_type=zipfile.ZIP_DEFLATED)
+            zf.writestr("EPUB/nav.xhtml", nav_xhtml, compress_type=zipfile.ZIP_DEFLATED)
+            if with_media:
+                zf.writestr("EPUB/media/cover.png", make_png_bytes(), compress_type=zipfile.ZIP_DEFLATED)
+
+    def test_valid_epub3_passes_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            epub = pathlib.Path(tmp) / "ok.epub"
+            self._make_epub(epub)
+            self.assertEqual(ve.validate_epub_file(epub, require_media=True), [])
+
+    def test_rejects_compressed_mimetype_missing_media_and_xxe_in_nav(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            comp = root / "comp.epub"
+            self._make_epub(comp, compress_mimetype=True)
+            self.assertTrue(any("ZIP_STORED" in e for e in ve.validate_epub_file(comp)))
+
+            nomedia = root / "nomedia.epub"
+            self._make_epub(nomedia, with_media=False)
+            self.assertTrue(any("No se encontraron imagenes PNG" in e for e in ve.validate_epub_file(nomedia, require_media=True)))
+
+            xxe = root / "xxe.epub"
+            self._make_epub(
+                xxe,
+                nav_xhtml='<?xml version="1.0"?><!DOCTYPE html [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><html/>',
+            )
+            self.assertTrue(any("XXE/DTD" in e for e in ve.validate_epub_file(xxe)))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -21,10 +21,12 @@ Comandos disponibles (ejecutados en contenedores Docker no-root aislados):
   pdf [MANUSCRITO_DIR=dir]           Compila PDF Digital y PDF Imprenta 6x9 (Typst)
   pdf-digital [MANUSCRITO_DIR=dir]   Compila solo PDF Digital 6x9 (con portada a sangre)
   pdf-imprenta [MANUSCRITO_DIR=dir]  Compila solo PDF Imprenta 6x9 KDP/Lulu (recto/verso)
+  pdf-muestra [MANUSCRITO_DIR=dir]   Compila PDF de muestra gratuita (Preliminares + Cap. 1)
+  epub [MANUSCRITO_DIR=dir]          Compila eBook EPUB 3 estilizado (Kindle/Kobo/Leanpub)
   clean                Limpia artefactos compilados en build/
   check-tools          Verifica herramientas disponibles dentro del contenedor editorial
   help                 Muestra la ayuda del Makefile desde el contenedor editorial
-  all [MANUSCRITO_DIR=dir]           Compila ODT + PDF Digital + PDF Imprenta
+  all [MANUSCRITO_DIR=dir]           Compila ODT + PDF Digital + PDF Imprenta + EPUB 3
   pandoc <args...>     Ejecuta 'pandoc' en contenedor aislado (salidas -o confinadas a build/)
   qa-lint              Ejecuta ShellCheck, shfmt, py_compile, node --check y linter editorial SKILL.md
   qa-unit              Ejecuta pruebas BATS (kcov >= 95%) y pruebas unitarias Python en qa-bash
@@ -323,7 +325,7 @@ main() {
       docker compose --project-directory "${project_dir}" -f "${compose_file}" \
         run --rm -T -u "${qa_uid}:${qa_gid}" pandoc "$@"
       ;;
-    all | odt | pdf | pdf-digital | pdf-imprenta)
+    all | odt | pdf | pdf-digital | pdf-imprenta | pdf-muestra | epub)
       shift
       validate_build_args "${subcmd}" "$@"
       local custom_dir=""

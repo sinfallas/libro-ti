@@ -31,11 +31,13 @@ Este proyecto editorial (*Books as Code*) cumple la **Regla Cero del estándar Q
 # Verificar o regenerar explícitamente plantillas/referencia.odt
 ./scripts/editorial.sh plantilla
 
-# Compilar manuscrito completo: ODT, PDF Digital/Imprenta 6"×9" (Typst) o todo a la vez
+# Compilar manuscrito completo: ODT, PDF Digital/Imprenta/Muestra 6"×9", EPUB 3 o todo a la vez
 ./scripts/editorial.sh odt
 ./scripts/editorial.sh pdf
 ./scripts/editorial.sh pdf-digital
 ./scripts/editorial.sh pdf-imprenta
+./scripts/editorial.sh pdf-muestra
+./scripts/editorial.sh epub
 ./scripts/editorial.sh all
 
 # Verificar herramientas obligatorias y limpiar build/

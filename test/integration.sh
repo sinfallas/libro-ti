@@ -160,15 +160,17 @@ assert_fails "Falla duro ante imagen inexistente en Pandoc (--fail-if-warnings)"
   docker compose --project-directory "${REPO_ROOT}" -f "${COMPOSE_FILE}" \
   run --rm -T -u "${QA_UID}:${QA_GID}" editorial make odt
 
-echo "=== [E2E 6/6] Compilacion real completa de los 22 capitulos (ODT + PDF Digital + Imprenta) ==="
+echo "=== [E2E 6/6] Compilacion real completa de los 22 capitulos (ODT + PDF Digital + Imprenta + EPUB 3 + Muestra) ==="
 FULL_BUILD="${SANDBOX}/full-build"
 mkdir -p "${FULL_BUILD}"
 EDITORIAL_BUILD_HOST="${FULL_BUILD}" docker compose --project-directory "${REPO_ROOT}" -f "${COMPOSE_FILE}" \
-  run --rm -T -u "${QA_UID}:${QA_GID}" editorial make all >/dev/null
+  run --rm -T -u "${QA_UID}:${QA_GID}" editorial make all pdf-muestra >/dev/null
 
 [ -s "${FULL_BUILD}/Fundamentos_de_TI_2ed.odt" ] || fail "No se genero el ODT completo"
 [ -s "${FULL_BUILD}/Fundamentos_de_TI_2ed.pdf" ] || fail "No se genero el PDF Digital completo"
 [ -s "${FULL_BUILD}/Fundamentos_de_TI_2ed_imprenta.pdf" ] || fail "No se genero el PDF Imprenta completo"
+[ -s "${FULL_BUILD}/Fundamentos_de_TI_2ed_muestra.pdf" ] || fail "No se genero el PDF de muestra"
+[ -s "${FULL_BUILD}/Fundamentos_de_TI_2ed.epub" ] || fail "No se genero el EPUB 3 completo"
 ! compgen -G "${FULL_BUILD}/.*.tmp.*" >/dev/null || fail "Quedaron archivos temporales huerfanos en build/"
 
 docker compose --project-directory "${REPO_ROOT}" -f "${COMPOSE_FILE}" \
@@ -190,13 +192,17 @@ with zipfile.ZipFile(odt) as z:
 
 pdf_dig = pathlib.Path("/tmp/full-build/Fundamentos_de_TI_2ed.pdf")
 pdf_prt = pathlib.Path("/tmp/full-build/Fundamentos_de_TI_2ed_imprenta.pdf")
+pdf_smp = pathlib.Path("/tmp/full-build/Fundamentos_de_TI_2ed_muestra.pdf")
+epub = pathlib.Path("/tmp/full-build/Fundamentos_de_TI_2ed.epub")
 assert ve.validate_pdf_file(pdf_dig, min_pages=150) == [], "PDF digital invalido"
 assert ve.validate_pdf_file(pdf_prt, min_pages=150) == [], "PDF imprenta invalido"
+assert ve.validate_pdf_file(pdf_smp, min_pages=10) == [], "PDF muestra invalido"
+assert ve.validate_epub_file(epub, require_media=True) == [], "EPUB 3 invalido"
 dig_pages = len(ve.PDF_PAGE_RE.findall(pdf_dig.read_bytes()))
 prt_pages = len(ve.PDF_PAGE_RE.findall(pdf_prt.read_bytes()))
 assert prt_pages > dig_pages, f"Imprenta ({prt_pages}) deberia superar a Digital ({dig_pages}) por imposicion recto/verso"
 print(f"FULL_ALL_OK (digital={dig_pages}p, imprenta={prt_pages}p)")
 ' >/dev/null
-pass "Compilacion E2E completa validada (ODT + PDF Digital + PDF Imprenta 6x9, 0 warnings, 0 temporales)"
+pass "Compilacion E2E completa validada (ODT + PDF Digital/Imprenta/Muestra + EPUB 3, 0 warnings, 0 temporales)"
 
 echo "=== TODAS LAS PRUEBAS E2E DE INTEGRACION PASARON ==="
