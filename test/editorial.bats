@@ -152,6 +152,30 @@ setup() {
   assert_equal "$(mock_get_call_num "${MOCK_DOCKER}")" "2"
 }
 
+@test "editorial.sh pdf, pdf-digital y pdf-imprenta compilan en contenedor aislado y bloquean overrides" {
+  for i in 1 2 3 4 5 6; do
+    mock_set_status "${MOCK_DOCKER}" 0 "${i}"
+  done
+
+  run bash "${SCRIPT_PATH}" pdf
+  assert_success
+  assert_equal "$(mock_get_call_args "${MOCK_DOCKER}" 1)" "image inspect libro-ti/editorial:3.6.4"
+  assert_equal "$(mock_get_call_args "${MOCK_DOCKER}" 2)" "compose --project-directory ${SANDBOX} -f ${SANDBOX}/docker-compose.qa.yml run --rm -T -u 1000:1000 editorial make pdf"
+
+  run bash "${SCRIPT_PATH}" pdf-digital MANUSCRITO_DIR=custom
+  assert_success
+  assert_equal "$(mock_get_call_args "${MOCK_DOCKER}" 4)" "compose --project-directory ${SANDBOX} -f ${SANDBOX}/docker-compose.qa.yml run --rm -T -u 1000:1000 editorial make pdf-digital MANUSCRITO_DIR=custom"
+
+  run bash "${SCRIPT_PATH}" pdf-imprenta
+  assert_success
+  assert_equal "$(mock_get_call_args "${MOCK_DOCKER}" 6)" "compose --project-directory ${SANDBOX} -f ${SANDBOX}/docker-compose.qa.yml run --rm -T -u 1000:1000 editorial make pdf-imprenta"
+
+  run bash "${SCRIPT_PATH}" pdf SHELL=/bin/sh
+  assert_failure 2
+  assert_output --partial "ERROR: Override de Make no permitido: 'SHELL'"
+  assert_equal "$(mock_get_call_num "${MOCK_DOCKER}")" "6"
+}
+
 @test "editorial.sh diagramas soporta --force, rechaza args extra y aborta odt si diagramas falla" {
   mkdir -p "${SANDBOX}/diagramas"
   printf "flowchart LR\n  A --> B\n" >"${SANDBOX}/diagramas/01-test.mmd"
@@ -312,9 +336,11 @@ setup() {
   assert_output "INTEG_OK"
 }
 
-@test "plantillas/referencia.odt cumple estructura ODF 1.2/1.3, XML estricto y estilos esperados" {
+@test "plantillas editoriales (referencia.odt, libro-6x9.typ y editorial-typst.lua) son validas" {
   ref_doc="${REPO_ROOT}/plantillas/referencia.odt"
   [ -s "${ref_doc}" ]
+  [ -s "${REPO_ROOT}/plantillas/libro-6x9.typ" ]
+  [ -s "${REPO_ROOT}/plantillas/editorial-typst.lua" ]
   run /usr/bin/python3 "${REPO_ROOT}/scripts/validate-editorial.py" validate-odt "${ref_doc}" --check-styles
   assert_success
 }

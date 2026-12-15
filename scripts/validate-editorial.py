@@ -44,6 +44,10 @@ REQUIRED_GLOSSARY_TERMS = (
     "RAG",
     "OpenTelemetry",
 )
+PDF_SIGNATURE = b"%PDF-"
+PDF_PAGE_RE = re.compile(rb"/Type\s*/Page(?![A-Za-z])")
+PDF_PAGES_COUNT_RE = re.compile(rb"/Type\s*/Pages\b[^>]{0,200}/Count\s+(\d+)|/Count\s+(\d+)[^>]{0,200}/Type\s*/Pages\b")
+MIN_PDF_BYTES = 1024
 ODT_REQUIRED_STYLES = {"Heading_20_1", "Heading_20_2", "Heading_20_3", "Heading_20_4"}
 
 
@@ -293,6 +297,30 @@ def validate_odt_file(
     return errors
 
 
+def validate_pdf_file(pdf_path: pathlib.Path, min_pages: int = 1) -> list[str]:
+    """Valida firma %PDF-, cierre %%EOF, integridad basica y numero minimo de paginas de un PDF."""
+    errors: list[str] = []
+    if not pdf_path.is_file() or pdf_path.stat().st_size < MIN_PDF_BYTES:
+        return [f"El archivo PDF '{pdf_path}' no existe o es demasiado pequeno (< {MIN_PDF_BYTES} bytes)."]
+
+    raw = pdf_path.read_bytes()
+    if not raw.startswith(PDF_SIGNATURE):
+        errors.append(f"'{pdf_path}' no comienza con cabecera PDF valida ('%PDF-').")
+    tail = raw[-1024:]
+    if b"%%EOF" not in tail:
+        errors.append(f"'{pdf_path}' carece de marcador de cierre '%%EOF' en el bloque final.")
+
+    page_objs = len(PDF_PAGE_RE.findall(raw))
+    count_matches = [int(m.group(1) or m.group(2)) for m in PDF_PAGES_COUNT_RE.finditer(raw)]
+    detected_pages = max(page_objs, max(count_matches, default=0))
+    if detected_pages < min_pages:
+        errors.append(
+            f"'{pdf_path}' reporta {detected_pages} paginas (minimo requerido: {min_pages})."
+        )
+
+    return errors
+
+
 def lint_manuscrito_dir(manuscrito_dir: pathlib.Path, repo_root: pathlib.Path) -> list[str]:
     """Audita todos los archivos Markdown del manuscrito frente a reglas contractuales de SKILL.md."""
     errors: list[str] = []
@@ -489,6 +517,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_odt.add_argument("--check-styles", action="store_true")
     p_odt.add_argument("--expect-images", type=pathlib.Path, default=None)
 
+    p_pdf = sub.add_parser("validate-pdf", help="Valida firma, cierre %%EOF y paginacion minima de un PDF.")
+    p_pdf.add_argument("pdf_path", type=pathlib.Path)
+    p_pdf.add_argument("--min-pages", type=int, default=1)
+
     p_lint = sub.add_parser("lint-manuscrito", help="Audita manuscrito/*.md contra reglas de SKILL.md.")
     p_lint.add_argument("manuscrito_dir", nargs="?", type=pathlib.Path, default=pathlib.Path("manuscrito"))
     p_lint.add_argument("--repo-root", type=pathlib.Path, default=pathlib.Path("."))
@@ -524,6 +556,14 @@ def main(argv: list[str] | None = None) -> int:
             check_styles=args.check_styles,
             expect_images_dir=args.expect_images,
         )
+        if errs:
+            for err in errs:
+                print(f"ERROR: {err}", file=sys.stderr)
+            return 1
+        return 0
+
+    if args.command == "validate-pdf":
+        errs = validate_pdf_file(args.pdf_path, min_pages=args.min_pages)
         if errs:
             for err in errs:
                 print(f"ERROR: {err}", file=sys.stderr)

@@ -12,16 +12,19 @@ usage() {
 Uso: ./scripts/editorial.sh <comando> [argumentos...]
 
 Comandos disponibles (ejecutados en contenedores Docker no-root aislados):
-  build-image          Construye la imagen local libro-ti/editorial (Make + Pandoc + Python)
+  build-image          Construye la imagen local libro-ti/editorial (Make + Pandoc + Typst + Python)
   build-diagramas      Construye la imagen local libro-ti/diagramas (Playwright + Mermaid + rsvg-convert)
   build-images         Construye ambas imagenes locales (editorial y diagramas)
   diagramas [--force]  Renderiza diagramas/*.mmd y *.svg a PNG 300 DPI en contenedor offline
   plantilla            Verifica o regenera explicitamente plantillas/referencia.odt con Pandoc real
-  odt [MANUSCRITO_DIR=dir]  Renderiza diagramas (si existen) y compila manuscrito/*.md a .odt
+  odt [MANUSCRITO_DIR=dir]           Renderiza diagramas y compila manuscrito/*.md a .odt
+  pdf [MANUSCRITO_DIR=dir]           Compila PDF Digital y PDF Imprenta 6x9 (Typst)
+  pdf-digital [MANUSCRITO_DIR=dir]   Compila solo PDF Digital 6x9 (con portada a sangre)
+  pdf-imprenta [MANUSCRITO_DIR=dir]  Compila solo PDF Imprenta 6x9 KDP/Lulu (recto/verso)
   clean                Limpia artefactos compilados en build/
   check-tools          Verifica herramientas disponibles dentro del contenedor editorial
   help                 Muestra la ayuda del Makefile desde el contenedor editorial
-  all [MANUSCRITO_DIR=dir]  Alias de 'odt' dentro del contenedor editorial
+  all [MANUSCRITO_DIR=dir]           Compila ODT + PDF Digital + PDF Imprenta
   pandoc <args...>     Ejecuta 'pandoc' en contenedor aislado (salidas -o confinadas a build/)
   qa-lint              Ejecuta ShellCheck, shfmt, py_compile, node --check y linter editorial SKILL.md
   qa-unit              Ejecuta pruebas BATS (kcov >= 95%) y pruebas unitarias Python en qa-bash
@@ -108,11 +111,13 @@ validate_safe_rel_dir() {
   esac
 }
 
-validate_odt_args() {
+validate_build_args() {
+  local subcmd="$1"
+  shift
   local arg key val
   for arg in "$@"; do
     if [[ "${arg}" != *=* ]]; then
-      printf "ERROR: Argumento no permitido para 'odt'/'all': '%s'. Solo se admite MANUSCRITO_DIR=<dir>.\n" "${arg}" >&2
+      printf "ERROR: Argumento no permitido para '%s': '%s'. Solo se admite MANUSCRITO_DIR=<dir>.\n" "${subcmd}" "${arg}" >&2
       return 2
     fi
     key="${arg%%=*}"
@@ -318,9 +323,9 @@ main() {
       docker compose --project-directory "${project_dir}" -f "${compose_file}" \
         run --rm -T -u "${qa_uid}:${qa_gid}" pandoc "$@"
       ;;
-    all | odt)
+    all | odt | pdf | pdf-digital | pdf-imprenta)
       shift
-      validate_odt_args "$@"
+      validate_build_args "${subcmd}" "$@"
       local custom_dir=""
       local arg
       for arg in "$@"; do

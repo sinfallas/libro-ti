@@ -90,7 +90,7 @@ jobs:
         run: ./scripts/editorial.sh qa-unit
 
   qa-integration:
-    name: L4 Integración E2E Real (Diagramas 300 DPI + ODT + Seguridad)
+    name: L4 Integración E2E Real (Diagramas 300 DPI + ODT + PDF Digital/Imprenta + Seguridad)
     runs-on: ubuntu-24.04
     needs:
       - qa-unit

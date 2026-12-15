@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
 # Copyright (C) 2026 Jesús A. Palencia S.
-FROM pandoc/core:3.6.4@sha256:5b8a29d9b70d5d8ca766e5d1dcfc41916b23ab79276a80527be70516110f4c1e
+FROM pandoc/typst:3.6.4@sha256:3b488a63cef54b0ff0f3443932f97e109f2221aa11845b2d677d291639d401ed
 
 RUN apk add --no-cache \
+      font-inter=4.1-r0 \
+      font-jetbrains-mono=2.304-r2 \
+      font-liberation=2.1.5-r2 \
       make=4.4.1-r2 \
       python3=3.12.16-r0 \
     && addgroup -g 10001 -S appgroup \
@@ -14,7 +17,7 @@ WORKDIR /workspace
 USER 10001:10001
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD ["sh", "-c", "pandoc --version >/dev/null && make --version >/dev/null && python3 --version >/dev/null"]
+  CMD ["sh", "-c", "pandoc --version >/dev/null && typst --version >/dev/null && make --version >/dev/null && python3 --version >/dev/null"]
 
 ENTRYPOINT []
 CMD ["make", "help"]

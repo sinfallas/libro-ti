@@ -6,7 +6,7 @@ Este proyecto editorial (*Books as Code*) cumple la **Regla Cero del estándar Q
 
 | Servicio | Imagen / Construcción | Aislamiento y Volúmenes | Propósito |
 | :--- | :--- | :--- | :--- |
-| `editorial` | `Dockerfile.editorial` (`pandoc/core:3.6.4@sha256:5b8a29...` + `make=4.4.1-r2` + `python3=3.12.16-r0`, `USER 10001`) | `read_only: true`, `/tmp` `noexec`, entradas `:ro` (sin `.git/` ni `fuente-2022/`), solo `build/:rw` | Compilación `make odt` (`--fail-if-warnings`), validación ODF/XML/`Pictures/`, `clean` y `check-tools`. |
+| `editorial` | `Dockerfile.editorial` (`pandoc/typst:3.6.4@sha256:3b488a...` + `font-inter`, `font-jetbrains-mono`, `font-liberation`, `make=4.4.1-r2`, `python3=3.12.16-r0`, `USER 10001`) | `read_only: true`, `/tmp` `noexec`, entradas `:ro` (sin `.git/` ni `fuente-2022/`), solo `build/:rw` | Compilación `make odt`, `make pdf` (`pdf-digital` + `pdf-imprenta` 6"×9" Typst) y `make all`, validación ODF/PDF, `clean` y `check-tools`. |
 | `editorial-plantilla` | `Dockerfile.editorial` | `read_only: true`, `/tmp` `noexec`, `Makefile`/`scripts` `:ro`, solo `plantillas/:rw` | Regeneración explícita de `plantillas/referencia.odt` vía `./scripts/editorial.sh plantilla`. |
 | `diagramas` | `Dockerfile.diagramas` (`playwright:v1.52.0-noble@sha256:a02150...` + `librsvg2-bin` + `npm ci --ignore-scripts` bajo `USER pwuser`) | `read_only: true`, `/tmp` `noexec`, script empaquetado en imagen, solo `diagramas/:rw` | Render offline de `.mmd` (Mermaid + Chromium) y `.svg` (`rsvg-convert` sin JS) a PNG 300 DPI (`pHYs`) con caché SHA-256. |
 | `pandoc` | `pandoc/core:3.6.4@sha256:5b8a29...` | `read_only: true`, `/tmp` `noexec`, entradas `:ro`, solo `build/:rw` | Invocación directa y aislada de `pandoc` con salidas `-o` confinadas a `build/`. |
@@ -31,8 +31,12 @@ Este proyecto editorial (*Books as Code*) cumple la **Regla Cero del estándar Q
 # Verificar o regenerar explícitamente plantillas/referencia.odt
 ./scripts/editorial.sh plantilla
 
-# Renderizar diagramas y compilar manuscrito/*.md hacia build/Fundamentos_de_TI_2ed.odt
+# Compilar manuscrito completo: ODT, PDF Digital/Imprenta 6"×9" (Typst) o todo a la vez
 ./scripts/editorial.sh odt
+./scripts/editorial.sh pdf
+./scripts/editorial.sh pdf-digital
+./scripts/editorial.sh pdf-imprenta
+./scripts/editorial.sh all
 
 # Verificar herramientas obligatorias y limpiar build/
 ./scripts/editorial.sh check-tools
@@ -54,4 +58,4 @@ Este proyecto editorial (*Books as Code*) cumple la **Regla Cero del estándar Q
 - **L1 Análisis Estático (`qa-lint`):** `ShellCheck -x` + `shfmt -i 2 -ci -d` sobre `scripts/*.sh` y `test/*.sh`, `python3 -m py_compile`, `node --check` sobre `scripts/render-mermaid.mjs`, y validación editorial automatizada (`scripts/validate-editorial.py lint-manuscrito`) cubriendo todas las reglas de `.agents/skills/estilo-autor/SKILL.md` (YAML/`---` CommonMark, jerarquía `H1..H4`, 4 bloques, prohibición de HTML crudo `<br/>`, tablas `<= 5` cols, cero `TODO`/`TBD`/muletillas, rutas relativas de imágenes, PNG 300 DPI/`pHYs` sin metadatos y glosario).
 - **L2 Seguridad SCA / IaC / Secretos (CI `.github/workflows/ci.yml`):** Escaneo automatizado con **Trivy** (`config` + `fs`), **Hadolint** sobre ambos Dockerfiles y **Gitleaks** sobre el repositorio.
 - **L3 Pruebas Unitarias y Cobertura (`qa-unit`):** Suite BATS (`test/editorial.bats` + `test/qa_unit_runner.bats`) bajo `kcov` rootless exigiendo **`>= 95.0%`** con sanitización XML *fail-closed* contra `<!ENTITY` y escritura atómica en `.agents/.cache/coverage/bash.xml`, más suite unitaria Python (`test/test_validate_editorial.py`).
-- **L4 Integración Real E2E (`qa-integration` — `test/integration.sh`):** Orquestada desde host/CI mediante contenedores hermanos serializados (`COMPOSE_PARALLEL_LIMIT=1`) sobre directorios temporales aislados (sin DinD ni `docker.sock` dentro de `qa-bash`). Verifica `docker compose config`, renderizado real `.mmd`/`.svg` (`>= 1800 px`, `pHYs` 300 DPI, caché SHA-256), compilación real ODT de fixture y manuscrito completo (XML, estilos, `Pictures/`, cero warnings de Pandoc), y **aserciones negativas de seguridad** (bloqueo de `<script>`/`on*` en SVG, symlinks en `diagramas/`, `QA_UID=0`, `clean BUILD_DIR=fuente-2022`, `pandoc -o` fuera de `build/`, payload XXE `<!ENTITY` y falla dura ante imagen faltante).
+- **L4 Integración Real E2E (`qa-integration` — `test/integration.sh`):** Orquestada desde host/CI mediante contenedores hermanos serializados (`COMPOSE_PARALLEL_LIMIT=1`) sobre directorios temporales aislados (sin DinD ni `docker.sock` dentro de `qa-bash`). Verifica `docker compose config`, renderizado real `.mmd`/`.svg` (`>= 1800 px`, `pHYs` 300 DPI, caché SHA-256), compilación real completa (`make all`: ODT + PDF Digital + PDF Imprenta 6"×9", verificando XML, estilos, `Pictures/`, firmas `%PDF-`/`%%EOF`, conteo de páginas y cero warnings de Pandoc/Typst), y **aserciones negativas de seguridad** (bloqueo de `<script>`/`on*` en SVG, symlinks en `diagramas/`, `QA_UID=0`, `clean BUILD_DIR=fuente-2022`, `odt`/`pdf SHELL=/bin/sh`, `pandoc -o` fuera de `build/`, payload XXE `<!ENTITY` y falla dura ante imagen faltante).

@@ -6,6 +6,7 @@ SHELL := /bin/sh
 .DELETE_ON_ERROR:
 
 PANDOC ?= pandoc
+TYPST ?= typst
 PYTHON ?= python3
 VALIDATOR ?= scripts/validate-editorial.py
 COMPOSE_FILE ?= docker-compose.qa.yml
@@ -23,7 +24,11 @@ BUILD_DIR ?= build
 PLANTILLAS_DIR ?= plantillas
 
 REF_DOC ?= $(PLANTILLAS_DIR)/referencia.odt
+TYPST_TEMPLATE ?= $(PLANTILLAS_DIR)/libro-6x9.typ
+TYPST_FILTER ?= $(PLANTILLAS_DIR)/editorial-typst.lua
 OUT_ODT ?= $(BUILD_DIR)/Fundamentos_de_TI_2ed.odt
+OUT_PDF_DIGITAL ?= $(BUILD_DIR)/Fundamentos_de_TI_2ed.pdf
+OUT_PDF_PRINT ?= $(BUILD_DIR)/Fundamentos_de_TI_2ed_imprenta.pdf
 RESOURCE_PATH ?= $(MANUSCRITO_DIR)
 
 PANDOC_FLAGS := \
@@ -37,10 +42,20 @@ PANDOC_FLAGS := \
 	--reference-doc="$(REF_DOC)" \
 	--resource-path="$(RESOURCE_PATH)"
 
-.PHONY: all odt plantilla plantilla-generate clean check-tools help \
+PANDOC_TYPST_FLAGS := \
+	--from=markdown+autolink_bare_uris+task_lists \
+	--to=typst \
+	--standalone \
+	--fail-if-warnings \
+	--metadata=lang:es \
+	--lua-filter="$(TYPST_FILTER)" \
+	--template="$(TYPST_TEMPLATE)" \
+	--resource-path="$(RESOURCE_PATH)"
+
+.PHONY: all odt pdf pdf-digital pdf-imprenta plantilla plantilla-generate clean check-tools help \
 	qa-lint qa-unit qa-integration qa-all qa-clean
 
-all: odt
+all: odt pdf
 
 help:
 	@echo "Comandos disponibles (Books as Code — Fundamentos de TI 2.ª Ed.):"
@@ -48,6 +63,10 @@ help:
 	@echo "  ./scripts/editorial.sh diagramas        Renderiza diagramas/*.mmd y *.svg a PNG 300 DPI"
 	@echo "  ./scripts/editorial.sh plantilla        Verifica o regenera explicitamente $(REF_DOC)"
 	@echo "  ./scripts/editorial.sh odt              Renderiza diagramas y compila $(MANUSCRITO_DIR)/*.md -> $(OUT_ODT)"
+	@echo "  ./scripts/editorial.sh pdf              Compila PDF Digital y PDF Imprenta 6x9 (Typst)"
+	@echo "  ./scripts/editorial.sh pdf-digital      Compila PDF Digital 6x9 -> $(OUT_PDF_DIGITAL)"
+	@echo "  ./scripts/editorial.sh pdf-imprenta     Compila PDF Imprenta 6x9 KDP/Lulu -> $(OUT_PDF_PRINT)"
+	@echo "  ./scripts/editorial.sh all              Compila ODT + PDF Digital + PDF Imprenta"
 	@echo "  ./scripts/editorial.sh clean            Limpia artefactos compilados en $(BUILD_DIR)/"
 	@echo "  ./scripts/editorial.sh check-tools      Verifica herramientas obligatorias en el contenedor"
 	@echo "  ./scripts/editorial.sh qa-all           Ejecuta qa-lint + qa-unit (kcov >= 95% + unittest)"
@@ -108,14 +127,50 @@ odt:
 	trap - EXIT; \
 	echo "Compilacion completada: $(OUT_ODT)"
 
+define build_pdf_variant
+	@set -eu; LC_ALL=C; \
+	command -v "$(PYTHON)" >/dev/null 2>&1 || { echo "ERROR: '$(PYTHON)' es obligatorio para las guardas editoriales." >&2; exit 127; }; \
+	command -v "$(PANDOC)" >/dev/null 2>&1 || { echo "ERROR: '$(PANDOC)' no esta disponible. Ejecuta via ./scripts/editorial.sh." >&2; exit 127; }; \
+	command -v "$(TYPST)" >/dev/null 2>&1 || { echo "ERROR: '$(TYPST)' no esta disponible. Reconstruye la imagen con './scripts/editorial.sh build-image'." >&2; exit 127; }; \
+	[ -s "$(TYPST_TEMPLATE)" ] || { echo "ERROR: Falta la plantilla Typst '$(TYPST_TEMPLATE)'." >&2; exit 1; }; \
+	[ -s "$(TYPST_FILTER)" ] || { echo "ERROR: Falta el filtro Lua '$(TYPST_FILTER)'." >&2; exit 1; }; \
+	set -- "$(MANUSCRITO_DIR)"/*.md; \
+	if [ ! -e "$$1" ]; then \
+		echo "ERROR: No se encontraron capitulos (*.md) en '$(MANUSCRITO_DIR)/' para compilar." >&2; \
+		exit 2; \
+	fi; \
+	"$(PYTHON)" "$(VALIDATOR)" check-yaml "$$@"; \
+	mkdir -p "$(BUILD_DIR)"; \
+	tmp_typ="$$(mktemp "$(BUILD_DIR)/.typ.tmp.XXXXXX")"; \
+	tmp_pdf="$$(mktemp "$(BUILD_DIR)/.pdf.tmp.XXXXXX")"; \
+	trap 'rm -f "$$tmp_typ" "$$tmp_pdf"' EXIT; \
+	echo "Maquetando PDF ($(1)): $$* -> $(2)"; \
+	"$(PANDOC)" $(PANDOC_TYPST_FLAGS) --metadata=edition-mode:$(1) -o "$$tmp_typ" "$$@"; \
+	"$(TYPST)" compile --format pdf --root . "$$tmp_typ" "$$tmp_pdf"; \
+	"$(PYTHON)" "$(VALIDATOR)" validate-pdf "$$tmp_pdf" --min-pages 2; \
+	mv "$$tmp_pdf" "$(2)"; \
+	rm -f "$$tmp_typ"; \
+	trap - EXIT; \
+	echo "PDF ($(1)) completado y validado: $(2)"
+endef
+
+pdf-digital:
+	$(call build_pdf_variant,digital,$(OUT_PDF_DIGITAL))
+
+pdf-imprenta:
+	$(call build_pdf_variant,print,$(OUT_PDF_PRINT))
+
+pdf: pdf-digital pdf-imprenta
+
 clean:
 	@mkdir -p "$(BUILD_DIR)"
-	rm -f "$(BUILD_DIR)"/*.odt "$(BUILD_DIR)"/*.pdf "$(BUILD_DIR)"/*.epub "$(BUILD_DIR)"/*.tmp "$(BUILD_DIR)"/.odt.tmp.*
+	rm -f "$(BUILD_DIR)"/*.odt "$(BUILD_DIR)"/*.pdf "$(BUILD_DIR)"/*.epub "$(BUILD_DIR)"/*.tmp \
+		"$(BUILD_DIR)"/.odt.tmp.* "$(BUILD_DIR)"/.typ.tmp.* "$(BUILD_DIR)"/.pdf.tmp.*
 	@echo "Artefactos limpiados en $(BUILD_DIR)/."
 
 check-tools:
 	@set -eu; missing=0; \
-	for tool in pandoc make python3 sh; do \
+	for tool in pandoc typst make python3 sh; do \
 		if command -v "$$tool" >/dev/null 2>&1; then \
 			printf "  [OK]      %-12s -> %s\n" "$$tool" "$$(command -v "$$tool")"; \
 		else \

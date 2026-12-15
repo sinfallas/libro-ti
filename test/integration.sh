@@ -53,6 +53,7 @@ echo "=== [E2E 2/6] Aserciones negativas de seguridad sobre editorial.sh (SEG-03
 assert_fails "Rechaza QA_UID=0" env QA_UID=0 "${EDITORIAL_SH}" check-tools
 assert_fails "Rechaza clean BUILD_DIR=fuente-2022" "${EDITORIAL_SH}" clean BUILD_DIR=fuente-2022
 assert_fails "Rechaza odt SHELL=/bin/sh" "${EDITORIAL_SH}" odt SHELL=/bin/sh
+assert_fails "Rechaza pdf SHELL=/bin/sh" "${EDITORIAL_SH}" pdf SHELL=/bin/sh
 assert_fails "Rechaza pandoc -o fuera de build/" "${EDITORIAL_SH}" pandoc -o escape.odt manuscrito/00-preliminares.md
 assert_fails "Rechaza comando vacio ''" "${EDITORIAL_SH}" ""
 
@@ -159,18 +160,25 @@ assert_fails "Falla duro ante imagen inexistente en Pandoc (--fail-if-warnings)"
   docker compose --project-directory "${REPO_ROOT}" -f "${COMPOSE_FILE}" \
   run --rm -T -u "${QA_UID}:${QA_GID}" editorial make odt
 
-echo "=== [E2E 6/6] Compilacion real completa de los 22 capitulos en build temporal aislado ==="
+echo "=== [E2E 6/6] Compilacion real completa de los 22 capitulos (ODT + PDF Digital + Imprenta) ==="
 FULL_BUILD="${SANDBOX}/full-build"
 mkdir -p "${FULL_BUILD}"
 EDITORIAL_BUILD_HOST="${FULL_BUILD}" docker compose --project-directory "${REPO_ROOT}" -f "${COMPOSE_FILE}" \
-  run --rm -T -u "${QA_UID}:${QA_GID}" editorial make odt >/dev/null
+  run --rm -T -u "${QA_UID}:${QA_GID}" editorial make all >/dev/null
 
 [ -s "${FULL_BUILD}/Fundamentos_de_TI_2ed.odt" ] || fail "No se genero el ODT completo"
+[ -s "${FULL_BUILD}/Fundamentos_de_TI_2ed.pdf" ] || fail "No se genero el PDF Digital completo"
+[ -s "${FULL_BUILD}/Fundamentos_de_TI_2ed_imprenta.pdf" ] || fail "No se genero el PDF Imprenta completo"
+! compgen -G "${FULL_BUILD}/.*.tmp.*" >/dev/null || fail "Quedaron archivos temporales huerfanos en build/"
+
 docker compose --project-directory "${REPO_ROOT}" -f "${COMPOSE_FILE}" \
   run --rm -T -u "${QA_UID}:${QA_GID}" \
   -v "${FULL_BUILD}:/tmp/full-build:ro" qa-lint \
   python3 -c '
-import pathlib, zipfile, xml.etree.ElementTree as ET
+import importlib.util, pathlib, re, zipfile
+spec = importlib.util.spec_from_file_location("ve", "/app/scripts/validate-editorial.py")
+ve = importlib.util.module_from_spec(spec); spec.loader.exec_module(ve)
+
 odt = pathlib.Path("/tmp/full-build/Fundamentos_de_TI_2ed.odt")
 with zipfile.ZipFile(odt) as z:
     pics = [n for n in z.namelist() if n.startswith("Pictures/") and not n.endswith("/")]
@@ -179,8 +187,16 @@ with zipfile.ZipFile(odt) as z:
     assert "outline-level=\"3\"" in content, "Falta TOC nivel 3"
     assert "Proyectos.Perfil B:" not in content, "Texto pegado por <br/> aun presente"
     assert "focalizadas:1)" not in content, "Texto pegado por <br/> aun presente"
-print("FULL_ODT_OK")
+
+pdf_dig = pathlib.Path("/tmp/full-build/Fundamentos_de_TI_2ed.pdf")
+pdf_prt = pathlib.Path("/tmp/full-build/Fundamentos_de_TI_2ed_imprenta.pdf")
+assert ve.validate_pdf_file(pdf_dig, min_pages=150) == [], "PDF digital invalido"
+assert ve.validate_pdf_file(pdf_prt, min_pages=150) == [], "PDF imprenta invalido"
+dig_pages = len(ve.PDF_PAGE_RE.findall(pdf_dig.read_bytes()))
+prt_pages = len(ve.PDF_PAGE_RE.findall(pdf_prt.read_bytes()))
+assert prt_pages > dig_pages, f"Imprenta ({prt_pages}) deberia superar a Digital ({dig_pages}) por imposicion recto/verso"
+print(f"FULL_ALL_OK (digital={dig_pages}p, imprenta={prt_pages}p)")
 ' >/dev/null
-pass "Compilacion E2E completa validada (22 capitulos, 18 imagenes limpias, TOC nivel 3, 0 warnings, 0 <br/>)"
+pass "Compilacion E2E completa validada (ODT + PDF Digital + PDF Imprenta 6x9, 0 warnings, 0 temporales)"
 
 echo "=== TODAS LAS PRUEBAS E2E DE INTEGRACION PASARON ==="

@@ -222,5 +222,50 @@ class TestSanitizeCoverage(unittest.TestCase):
             self.assertFalse(ok_high)
 
 
+class TestValidatePdf(unittest.TestCase):
+    def _make_pdf_bytes(self, pages: int = 2, with_eof: bool = True, signature: bytes = b"%PDF-1.7\n") -> bytes:
+        page_objs = b"\n".join(
+            f"{idx + 3} 0 obj << /Type /Page /Parent 2 0 R >> endobj".encode("ascii") for idx in range(pages)
+        )
+        body = (
+            signature
+            + f"2 0 obj << /Type /Pages /Count {pages} >> endobj\n".encode("ascii")
+            + page_objs
+            + b"\n"
+            + (b"% padding\n" * 120)
+        )
+        if with_eof:
+            body += b"%%EOF\n"
+        return body
+
+    def test_valid_pdf_passes_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf = pathlib.Path(tmp) / "ok.pdf"
+            pdf.write_bytes(self._make_pdf_bytes(pages=4))
+            self.assertEqual(ve.validate_pdf_file(pdf, min_pages=2), [])
+
+    def test_rejects_missing_tiny_bad_sig_no_eof_and_low_pages(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            missing = root / "missing.pdf"
+            self.assertTrue(ve.validate_pdf_file(missing))
+
+            tiny = root / "tiny.pdf"
+            tiny.write_bytes(b"%PDF-1.7\n%%EOF\n")
+            self.assertTrue(any("pequeno" in e for e in ve.validate_pdf_file(tiny)))
+
+            bad_sig = root / "badsig.pdf"
+            bad_sig.write_bytes(self._make_pdf_bytes(pages=2, signature=b"NOTPDF\n"))
+            self.assertTrue(any("cabecera PDF" in e for e in ve.validate_pdf_file(bad_sig)))
+
+            no_eof = root / "noeof.pdf"
+            no_eof.write_bytes(self._make_pdf_bytes(pages=2, with_eof=False))
+            self.assertTrue(any("%%EOF" in e for e in ve.validate_pdf_file(no_eof)))
+
+            few_pages = root / "onepage.pdf"
+            few_pages.write_bytes(self._make_pdf_bytes(pages=1))
+            self.assertTrue(any("minimo requerido: 5" in e for e in ve.validate_pdf_file(few_pages, min_pages=5)))
+
+
 if __name__ == "__main__":
     unittest.main()
