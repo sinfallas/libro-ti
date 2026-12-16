@@ -3,6 +3,7 @@
 **Segunda Edición (2026)** — Revisada, actualizada y expandida  
 **Autor:** Jesús A. Palencia S. (`sinfallas@gmail.com`)  
 **Licencia:** [Creative Commons Atribución-CompartirIgual 4.0 Internacional (CC BY-SA 4.0)](LICENSE)  
+**DOI (Zenodo / CERN):** [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25263183.svg)](https://doi.org/10.5281/zenodo.25263183)  
 **Descargar / Apoyar la obra (PDF 6"×9" + EPUB 3 + Muestra gratuita):** [leanpub.com/fundamentos-de-ti](https://leanpub.com/fundamentos-de-ti)
 
 <p align="center">
