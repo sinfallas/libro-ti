@@ -2,7 +2,8 @@
 
 **Segunda Edición (2026)** — Revisada, actualizada y expandida  
 **Autor:** Jesús A. Palencia S. (`sinfallas@gmail.com`)  
-**Licencia:** [Creative Commons Atribución-CompartirIgual 4.0 Internacional (CC BY-SA 4.0)](LICENSE)
+**Licencia:** [Creative Commons Atribución-CompartirIgual 4.0 Internacional (CC BY-SA 4.0)](LICENSE)  
+**Descargar / Apoyar la obra (PDF 6"×9" + EPUB 3 + Muestra gratuita):** [leanpub.com/fundamentos-de-ti](https://leanpub.com/fundamentos-de-ti)
 
 <p align="center">
   <img src="diagramas/00-portada-2026.png" alt="Portada — Fundamentos de TI (2.ª Edición, 2026)" width="420"/>
